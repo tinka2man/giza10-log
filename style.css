@@ -138,8 +138,13 @@ tfoot td{border-bottom:0;font-weight:700}
 .welcome{position:fixed;inset:0;z-index:150;background:var(--bg);overflow:auto;display:flex;justify-content:center;padding:calc(24px + env(safe-area-inset-top)) 16px calc(24px + env(safe-area-inset-bottom))}
 .w-body{width:100%;max-width:440px;margin:auto}
 .w-demo{text-align:center;background:var(--blue-l);color:var(--blue);border-radius:999px;padding:6px 14px;font-size:12px;font-weight:700;margin:0 auto 16px;width:fit-content}
+.g-steps{list-style:none;margin:0 0 20px;padding:6px 20px;background:var(--white);border-radius:22px;box-shadow:var(--shadow)}
+.g-steps li{display:flex;align-items:center;gap:14px;padding:14px 0;border-bottom:1px solid var(--line);font-size:15px;font-weight:600;line-height:1.5}
+.g-steps li:last-child{border-bottom:0}
+.g-n{flex:none;width:28px;height:28px;border-radius:50%;background:var(--blue);color:#fff;display:grid;place-items:center;font-size:13px;font-weight:800}
+.g-ico{display:inline-block;width:20px;height:20px;vertical-align:-4px;fill:none;stroke:var(--blue);stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 .w-icon{display:block;width:64px;height:64px;border-radius:14px;margin:0 auto 16px}
-.w-body h2{display:block;text-align:center;font-size:22px;line-height:1.4;margin:0 0 8px}
+.w-body h2{display:block;text-wrap:balance;text-align:center;font-size:22px;line-height:1.4;margin:0 0 8px}
 .w-sub{margin:0 0 18px;text-align:center;font-size:13px;color:var(--sub)}
 .w-list{background:var(--white);border-radius:22px;box-shadow:var(--shadow);padding:6px 20px}
 .w-row{display:flex;align-items:center;justify-content:space-between;padding:10px 0;border-bottom:1px solid var(--line)}

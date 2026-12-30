@@ -43,6 +43,7 @@
       <details><summary>データの管理</summary>
         <div class="row-btns">
           <button type="button" class="btn ghost" id="demoBtn">最初の入力画面をデモ表示</button>
+          <button type="button" class="btn ghost" id="demoInstallBtn">ホーム画面の案内をデモ表示</button>
           <button type="button" class="btn ghost" id="dummyBtn">ダミーデータを入れる</button>
           <button type="button" class="btn ghost" id="exportBtn">バックアップを書き出す</button>
           <button type="button" class="btn ghost" id="importBtn">バックアップから復元</button>
@@ -81,6 +82,7 @@
   });
 
   $("#demoBtn", sheet).onclick = () => G10.showWelcome();
+  $("#demoInstallBtn", sheet).onclick = () => G10.showInstallGuide();
   $("#dummyBtn", sheet).onclick = () => {
     const all = store.load();
     if (all.length && !confirm("ダミーデータを追加しますか？（既存の記録は残ります）")) return;
@@ -162,9 +164,51 @@
       if (t > 0) toast(`${fmt(t)}枚を記録しました`);
     });
   }
+  /* 初回：ホーム画面への追加を案内する画面（スマホのブラウザで開いたときだけ） */
+  const SKIP = "giza10-install-skip-v1";
+  const isIOS = /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+  const isAndroid = /Android/.test(navigator.userAgent);
+  const standalone = () => matchMedia("(display-mode: standalone)").matches || navigator.standalone === true;
+  let installEvt = null;
+  addEventListener("beforeinstallprompt", e => { e.preventDefault(); installEvt = e; const b = $("#gInstall"); if (b) b.hidden = false; });
+  const shareSvg = `<svg class="g-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15V3M8 7l4-4 4 4"/><path d="M7 11H6a1 1 0 0 0-1 1v8a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-8a1 1 0 0 0-1-1h-1"/></svg>`;
+
+  function installGuide(demo, next) {
+    const g = document.createElement("div");
+    g.className = "welcome";
+    const steps = isAndroid
+      ? [`右上のメニュー（︙）を押す`, `「ホーム画面に追加」または「アプリをインストール」を押す`, `ホーム画面にできたアイコンから開く`]
+      : [`画面下の共有ボタン ${shareSvg} を押す`, `「ホーム画面に追加」を押す`, `ホーム画面にできたアイコンから開く`];
+    g.innerHTML = `
+      <div class="w-body" role="dialog" aria-modal="true" aria-labelledby="gTitle">
+        ${demo ? `<div class="w-demo">デモ表示：この案内は保存されません</div>` : ""}
+        <h2 id="gTitle">先にホーム画面に追加しましょう</h2>
+        <p class="w-sub">追加したアイコンから開くと、入力した記録がそのまま使えます。ブラウザで入力した記録は、追加後のアプリに引き継がれないことがあります。</p>
+        <ol class="g-steps">${steps.map((t, i) => `<li><span class="g-n">${i + 1}</span><span>${t}</span></li>`).join("")}</ol>
+        <button class="btn wide" type="button" id="gInstall" hidden>ホーム画面に追加する</button>
+        <button class="w-skip" type="button" id="gSkip">追加せずに続ける</button>
+      </div>`;
+    document.body.appendChild(g);
+    document.body.style.overflow = "hidden";
+    if (installEvt) $("#gInstall", g).hidden = false;
+    $("#gInstall", g).onclick = async () => { installEvt.prompt(); await installEvt.userChoice.catch(() => {}); installEvt = null; $("#gInstall", g).hidden = true; };
+    $("#gSkip", g).onclick = () => {
+      if (!demo) localStorage.setItem(SKIP, "1");
+      document.body.style.overflow = ""; g.remove();
+      if (next) next();
+    };
+  }
+  G10.showInstallGuide = () => { if (!sheet.hidden) close(); installGuide(true); };
+
   G10.showWelcome = () => { if (!sheet.hidden) close(); welcome(true); };
-  if (new URLSearchParams(location.search).get("demo") === "welcome") welcome(true);
-  else if (!store.load().length && !localStorage.getItem(FLAG)) welcome();
+  const demoMode = new URLSearchParams(location.search).get("demo");
+  if (demoMode === "welcome") welcome(true);
+  else if (demoMode === "install") installGuide(true);
+  else if (!store.load().length && !localStorage.getItem(FLAG)) {
+    const mobile = isIOS || isAndroid;
+    if (mobile && !standalone() && !localStorage.getItem(SKIP)) installGuide(false, welcome);
+    else welcome();
+  }
   if ("serviceWorker" in navigator && /^https?:$/.test(location.protocol)) {
     navigator.serviceWorker.register("sw.js").catch(() => {});
   }
