@@ -165,4 +165,7 @@
   G10.showWelcome = () => { if (!sheet.hidden) close(); welcome(true); };
   if (new URLSearchParams(location.search).get("demo") === "welcome") welcome(true);
   else if (!store.load().length && !localStorage.getItem(FLAG)) welcome();
+  if ("serviceWorker" in navigator && /^https?:$/.test(location.protocol)) {
+    navigator.serviceWorker.register("sw.js").catch(() => {});
+  }
 })();
