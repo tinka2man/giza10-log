@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>記録 - Giza-10 Log</title>
+<link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="app">
+  <aside>
+    <div class="logo"><i class="coin"><img src="icon.png" alt=""></i><span><b class="ttl">Giza-10 Log</b><small>小さなメダルを集めよう</small></span></div>
+    <nav>
+      <a href="index.html"><svg viewBox="0 0 24 24"><path d="M3 11l9-8 9 8"/><path d="M5 10v10h14V10"/><path d="M10 20v-6h4v6"/></svg><span>ホーム</span></a>
+      <a href="records.html" class="on" aria-current="page"><svg viewBox="0 0 24 24"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 8h8M8 12h8M8 16h5"/></svg><span>記録</span></a>
+    </nav>
+  </aside>
+
+  <div class="main">
+    <header>
+      <i class="coin hcoin"><img src="icon.png" alt=""></i>
+      <h1>Giza-10 Log<span class="tsub">小さなメダルを集めよう</span></h1>
+      <span class="spacer"></span>
+      <button class="btn" type="button" data-open-add><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>入手を記録</button>
+    </header>
+
+    <div class="content">
+      <section class="card">
+        <h2>入手記録
+          <span class="tctl">
+            <select class="sel" id="filter" aria-label="年号で絞り込み"></select>
+            <select class="sel" id="sort" aria-label="並べ替え">
+              <option value="date-desc">新しい順</option>
+              <option value="date-asc">古い順</option>
+              <option value="year-asc">年号順</option>
+              <option value="count-desc">枚数が多い順</option>
+            </select>
+          </span>
+        </h2>
+        <div class="sumrow"><span class="pill"><span id="cnt">0</span>件</span><span class="pill">合計 <span id="sum">0</span>枚</span></div>
+        <table>
+          <thead><tr><th>入手した年月日</th><th>年号</th><th class="num">枚数</th><th>メモ</th><th></th></tr></thead>
+          <tbody id="body"></tbody>
+          <tfoot id="foot"></tfoot>
+        </table>
+      </section>
+    </div>
+  </div>
+</div>
+
+<script src="app.js"></script>
+<script>
+const { YEARS, $, esc, fmtDate, fmt, store } = G10;
+$("#filter").innerHTML = `<option value="all">すべての年号</option>` + YEARS.map(y => `<option value="${y}">昭和${y}年</option>`).join("");
+$("#filter").onchange = render; $("#sort").onchange = render;
+
+function render() {
+  const f = $("#filter").value, [key, dir] = $("#sort").value.split("-");
+  const rows = store.load().filter(r => f === "all" || r.year == f).sort((a, b) => {
+    const c = key === "date" ? a.date.localeCompare(b.date) : a[key] - b[key];
+    return (c || a.id - b.id) * (dir === "desc" ? -1 : 1);
+  });
+  const total = rows.reduce((s, r) => s + r.count, 0);
+  $("#cnt").textContent = fmt(rows.length); $("#sum").textContent = fmt(total);
+  $("#body").innerHTML = rows.length ? rows.map(r =>
+    `<tr><td class="date">${fmtDate(r.date)}</td><td class="yr">昭和${r.year}年</td><td class="num">${fmt(r.count)}枚</td>
+     <td class="memo">${esc(r.memo || "")}</td><td class="del"><button type="button" data-id="${r.id}">削除</button></td></tr>`).join("")
+    : `<tr><td colspan="5" class="empty">${f === "all" ? "まだ記録がありません。右上の「入手を記録」から追加できます。" : "この年号の記録はまだありません。"}</td></tr>`;
+  $("#foot").innerHTML = rows.length ? `<tr><td colspan="2">合計</td><td class="num">${fmt(total)}枚</td><td colspan="2"></td></tr>` : "";
+}
+$("#body").addEventListener("click", e => {
+  const id = e.target.dataset.id;
+  if (id && confirm("この記録を削除します。元に戻せません。")) {
+    store.save(store.load().filter(r => r.id != id)); render();
+  }
+});
+G10.onChange = render;
+render();
+</script>
+</body>
+</html>

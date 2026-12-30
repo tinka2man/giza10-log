@@ -1,0 +1,168 @@
+/* Giza-10 Log 共通処理：保存・追加シート・ダミーデータ・バックアップ */
+(function () {
+  const KEY = "giza10-records-v1";
+  const YEARS = [26, 27, 28, 29, 30, 32, 33];
+  const $ = (s, r = document) => r.querySelector(s);
+  const esc = s => String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+  const today = () => { const d = new Date(); return new Date(d - d.getTimezoneOffset() * 6e4).toISOString().slice(0, 10); };
+  const fmtDate = d => d.replace(/-/g, "/");
+  const fmt = n => Number(n).toLocaleString("ja-JP");
+
+  const store = {
+    load() { try { return JSON.parse(localStorage.getItem(KEY) || "[]"); } catch { return []; } },
+    save(r) { localStorage.setItem(KEY, JSON.stringify(r)); }
+  };
+
+  const G10 = { YEARS, $, esc, today, fmtDate, fmt, store, onChange() {} };
+  window.G10 = G10;
+
+  function toast(msg) {
+    const t = document.createElement("div");
+    t.className = "toast"; t.setAttribute("role", "status"); t.textContent = msg;
+    document.body.appendChild(t);
+    setTimeout(() => t.remove(), 2200);
+  }
+
+  const sheet = document.createElement("div");
+  sheet.className = "sheet"; sheet.hidden = true;
+  sheet.innerHTML = `
+    <div class="sheet-bg" data-close></div>
+    <div class="sheet-body" role="dialog" aria-modal="true" aria-labelledby="sheetTitle">
+      <div class="sheet-h"><span id="sheetTitle">入手を記録</span>
+        <button type="button" data-close aria-label="閉じる"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+      <form id="addForm">
+        <div class="fld"><span>年号</span>
+          <div class="chips">${YEARS.map(y => `<input type="radio" name="year" id="yr${y}" value="${y}"${y === 33 ? " checked" : ""}><label for="yr${y}">昭和${y}年</label>`).join("")}</div></div>
+        <div class="fld f2">
+          <div><label for="fDate">入手した年月日</label><input type="date" id="fDate" required></div>
+          <div><label for="fCount">枚数</label><input type="number" id="fCount" min="1" value="1" required></div>
+        </div>
+        <div class="fld"><label for="fMemo">メモ（どう入手したか）</label><textarea id="fMemo" placeholder="例：コンビニのお釣りでもらった"></textarea></div>
+        <button class="btn wide" type="submit">記録する</button>
+      </form>
+      <details><summary>データの管理</summary>
+        <div class="row-btns">
+          <button type="button" class="btn ghost" id="demoBtn">最初の入力画面をデモ表示</button>
+          <button type="button" class="btn ghost" id="dummyBtn">ダミーデータを入れる</button>
+          <button type="button" class="btn ghost" id="exportBtn">バックアップを書き出す</button>
+          <button type="button" class="btn ghost" id="importBtn">バックアップから復元</button>
+          <input type="file" id="importFile" accept=".json" hidden>
+        </div>
+      </details>
+    </div>`;
+  document.body.appendChild(sheet);
+
+  let opener = null;
+  function open() {
+    opener = document.activeElement;
+    $("#fDate", sheet).value = today();
+    sheet.hidden = false;
+    $("#fCount", sheet).focus();
+  }
+  function close() { sheet.hidden = true; if (opener) opener.focus(); }
+  document.addEventListener("click", e => {
+    if (e.target.closest("[data-open-add]")) open();
+    if (e.target.closest("[data-close]") && !sheet.hidden) close();
+  });
+  document.addEventListener("keydown", e => { if (e.key === "Escape" && !sheet.hidden) close(); });
+
+  $("#addForm", sheet).addEventListener("submit", e => {
+    e.preventDefault();
+    const rec = {
+      id: Date.now(),
+      date: $("#fDate", sheet).value,
+      year: +$("input[name=year]:checked", sheet).value,
+      count: Math.max(1, parseInt($("#fCount", sheet).value) || 1),
+      memo: $("#fMemo", sheet).value.trim()
+    };
+    const all = store.load(); all.push(rec); store.save(all);
+    $("#fMemo", sheet).value = ""; $("#fCount", sheet).value = 1;
+    close(); G10.onChange(); toast(`昭和${rec.year}年を${fmt(rec.count)}枚、記録しました`);
+  });
+
+  $("#demoBtn", sheet).onclick = () => G10.showWelcome();
+  $("#dummyBtn", sheet).onclick = () => {
+    const all = store.load();
+    if (all.length && !confirm("ダミーデータを追加しますか？（既存の記録は残ります）")) return;
+    [
+      ["2024-03-12", 26, 1, "フリマアプリで購入"],
+      ["2024-05-03", 27, 1, "祖父からもらった"],
+      ["2024-06-21", 28, 2, "古銭店で購入"],
+      ["2024-08-15", 29, 1, "実家の貯金箱から発見"],
+      ["2024-09-09", 30, 3, "銀行で両替したら混ざっていた"],
+      ["2024-11-02", 32, 4, "コンビニのお釣りでもらった"],
+      ["2025-01-18", 32, 2, "友達と交換"],
+      ["2025-02-27", 33, 6, "スーパーのお釣り"],
+      ["2025-04-05", 33, 3, "ネットオークションで購入"],
+      ["2025-07-14", 30, 1, "お祭りの屋台でお釣り"]
+    ].forEach(([date, year, count, memo], i) => all.push({ id: Date.now() + i, date, year, count, memo }));
+    store.save(all); close(); G10.onChange(); toast("ダミーデータを10件入れました");
+  };
+  $("#exportBtn", sheet).onclick = () => {
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(new Blob([JSON.stringify(store.load(), null, 2)], { type: "application/json" }));
+    a.download = "giza10-backup.json"; a.click();
+  };
+  $("#importBtn", sheet).onclick = () => $("#importFile", sheet).click();
+  $("#importFile", sheet).onchange = async e => {
+    try {
+      const data = JSON.parse(await e.target.files[0].text());
+      if (!Array.isArray(data)) throw 0;
+      if (confirm("今の記録をバックアップの内容に置き換えます。よろしいですか？")) {
+        store.save(data); close(); G10.onChange(); toast("復元しました");
+      }
+    } catch { alert("このファイルは読み込めません。書き出したバックアップ(JSON)を選んでください。"); }
+    e.target.value = "";
+  };
+  /* 初回：いま持っている枚数を入力する画面 */
+  const FLAG = "giza10-welcomed-v1";
+  function welcome(demo) {
+    const w = document.createElement("div");
+    w.className = "welcome";
+    w.innerHTML = `
+      <div class="w-body" role="dialog" aria-modal="true" aria-labelledby="wTitle">
+        ${demo ? `<div class="w-demo">デモ表示：入力しても保存されません</div>` : ""}
+        <h2 id="wTitle">ギザ10の所持枚数を入力</h2>
+        <p class="w-sub">年号ごとの枚数を入力すると、最初の記録として登録されます。</p>
+        <form id="wForm">
+          <div class="w-list">${YEARS.map(y => `
+            <div class="w-row"><label for="w${y}">昭和${y}年</label>
+              <div class="step">
+                <button type="button" data-d="-1" data-y="${y}" aria-label="昭和${y}年を1枚減らす">−</button>
+                <input type="number" id="w${y}" min="0" value="0" inputmode="numeric">
+                <button type="button" data-d="1" data-y="${y}" aria-label="昭和${y}年を1枚増やす">＋</button>
+              </div></div>`).join("")}
+          </div>
+          <div class="w-total">合計 <b id="wTotal">0</b> 枚</div>
+          <button class="btn wide" type="submit">この内容ではじめる</button>
+          <button class="w-skip" type="button" id="wSkip">あとで入力する</button>
+        </form>
+      </div>`;
+    document.body.appendChild(w);
+    document.body.style.overflow = "hidden";
+    const inputs = YEARS.map(y => $("#w" + y, w));
+    const num = i => Math.max(0, parseInt(i.value) || 0);
+    const upd = () => { $("#wTotal", w).textContent = fmt(inputs.reduce((a, i) => a + num(i), 0)); };
+    w.addEventListener("click", e => {
+      const b = e.target.closest("button[data-d]");
+      if (!b) return;
+      const i = $("#w" + b.dataset.y, w);
+      i.value = Math.max(0, num(i) + +b.dataset.d); upd();
+    });
+    w.addEventListener("input", upd);
+    const done = () => { if (!demo) localStorage.setItem(FLAG, "1"); document.body.style.overflow = ""; w.remove(); };
+    $("#wSkip", w).onclick = done;
+    $("#wForm", w).addEventListener("submit", e => {
+      e.preventDefault();
+      if (demo) { done(); toast("デモなので保存していません"); return; }
+      const all = store.load(), d = today();
+      YEARS.forEach((y, k) => { const c = num(inputs[k]); if (c > 0) all.push({ id: Date.now() + k, date: d, year: y, count: c, memo: "最初から持っていた分" }); });
+      store.save(all); done(); G10.onChange();
+      const t = inputs.reduce((a, i) => a + num(i), 0);
+      if (t > 0) toast(`${fmt(t)}枚を記録しました`);
+    });
+  }
+  G10.showWelcome = () => { if (!sheet.hidden) close(); welcome(true); };
+  if (new URLSearchParams(location.search).get("demo") === "welcome") welcome(true);
+  else if (!store.load().length && !localStorage.getItem(FLAG)) welcome();
+})();

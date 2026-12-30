@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Giza-10 Log</title>
+<link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="app">
+  <aside>
+    <div class="logo"><i class="coin"><img src="icon.png" alt=""></i><span><b class="ttl">Giza-10 Log</b><small>小さなメダルを集めよう</small></span></div>
+    <nav>
+      <a href="index.html" class="on" aria-current="page"><svg viewBox="0 0 24 24"><path d="M3 11l9-8 9 8"/><path d="M5 10v10h14V10"/><path d="M10 20v-6h4v6"/></svg><span>ホーム</span></a>
+      <a href="records.html"><svg viewBox="0 0 24 24"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 8h8M8 12h8M8 16h5"/></svg><span>記録</span></a>
+    </nav>
+  </aside>
+
+  <div class="main">
+    <header>
+      <i class="coin hcoin"><img src="icon.png" alt=""></i>
+      <h1>Giza-10 Log<span class="tsub">小さなメダルを集めよう</span></h1>
+      <span class="spacer"></span>
+      <button class="btn" type="button" data-open-add><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>入手を記録</button>
+    </header>
+
+    <div class="content">
+      <section class="hero">
+        <div class="hb"><small>合計枚数</small><div class="tot"><b id="total" style="font-weight:inherit">0</b><span>枚</span></div></div>
+        <div class="cr"><small>いちばん多い年号</small><b id="top">まだありません</b></div>
+      </section>
+
+      <div class="row r2">
+        <section class="card">
+          <h2>年号ごとの所持枚数<span class="push pill">昭和</span></h2>
+          <div class="mini wait" id="chart" role="img" aria-label="年号ごとの所持枚数の棒グラフ"></div>
+        </section>
+        <section class="card">
+          <h2>最近の入手</h2>
+          <ul class="recent" id="recent"></ul>
+          <a class="more" href="records.html">すべての記録を見る</a>
+        </section>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script src="app.js"></script>
+<script>
+const { YEARS, $, esc, fmtDate, fmt, store } = G10;
+const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+function render() {
+  const rec = store.load();
+  const sums = Object.fromEntries(YEARS.map(y => [y, 0]));
+  rec.forEach(r => { if (r.year in sums) sums[r.year] += r.count; });
+  const total = YEARS.reduce((a, y) => a + sums[y], 0);
+  const max = Math.max(...YEARS.map(y => sums[y]));
+
+  $("#total").textContent = fmt(total);
+  const sorted = [...rec].sort((a, b) => b.date.localeCompare(a.date) || b.id - a.id);
+  const best = YEARS.filter(y => max > 0 && sums[y] === max);
+  $("#top").textContent = best.length ? `昭和${best[0]}年 ${fmt(max)}枚` : "まだありません";
+
+  $("#chart").innerHTML = YEARS.map(y =>
+    `<div class="c ${sums[y] === 0 ? "zero" : ""} ${max > 0 && sums[y] === max ? "hi" : ""}"><div class="n">${fmt(sums[y])}</div><div class="bar" data-h="${max ? sums[y] / max * 85 : 0}"></div><div class="x">${y}</div></div>`).join("");
+  const chart = $("#chart");
+  const grow = () => { chart.querySelectorAll(".bar").forEach(b => b.style.height = b.dataset.h + "%"); chart.classList.remove("wait"); };
+  reduce ? grow() : requestAnimationFrame(() => requestAnimationFrame(grow));
+
+  $("#recent").innerHTML = sorted.length ? sorted.slice(0, 5).map(r =>
+    `<li><div class="ic">${r.year}</div><div class="tx"><b>${r.memo ? esc(r.memo) : "メモなし"}</b><span>${fmtDate(r.date)}　昭和${r.year}年</span></div><span class="pf">+${fmt(r.count)}枚</span></li>`).join("")
+    : `<li class="empty">まだ記録がありません。右上の「入手を記録」から追加できます。</li>`;
+}
+G10.onChange = render;
+render();
+</script>
+</body>
+</html>
