@@ -40,7 +40,7 @@ header .hcoin{display:none}
 
 .content{padding:28px 32px 60px;max-width:1280px}
 .row{display:grid;gap:24px;margin-bottom:28px}
-.r2{grid-template-columns:minmax(0,3fr) minmax(0,2fr);grid-template-areas:"bar donut" "value recent"}
+.r2{grid-template-columns:minmax(0,3fr) minmax(0,2fr);grid-template-areas:"bar donut" "value value" "recent recent"}
 .c-value{grid-area:value}
 .c-bar{grid-area:bar;display:flex;flex-direction:column}
 .c-bar .mini{flex:1;min-height:230px}.c-donut{grid-area:donut}.c-recent{grid-area:recent}
