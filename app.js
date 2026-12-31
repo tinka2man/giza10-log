@@ -53,7 +53,14 @@
     return [...map.values()];
   }
 
-  if (DEMO && (params.get("demo") === "data" || !localStorage.getItem(KEY))) localStorage.setItem(KEY, JSON.stringify(makeDummy().records));
+  /* ?counts=522,3567,... で、年号ごとの枚数（昭和26〜33年の順）を指定したデモ表示 */
+  function demoFromCounts(str) {
+    const t = Date.now(), d = today();
+    return str.split(",").map(v => parseInt(v) || 0).slice(0, YEARS.length)
+      .map((count, k) => ({ id: t + k, batch: t, date: d, year: YEARS[k], count, route: "", memo: "最初から持っていた分" }))
+      .filter(r => r.count > 0);
+  }
+  if (DEMO && (params.get("demo") === "data" || !localStorage.getItem(KEY))) localStorage.setItem(KEY, JSON.stringify(params.get("counts") ? demoFromCounts(params.get("counts")) : makeDummy().records));
 
   const G10 = { group, YEARS, ROUTES, $, esc, today, fmtDate, fmt, store, onChange() {} };
   window.G10 = G10;
