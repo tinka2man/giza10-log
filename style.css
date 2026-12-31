@@ -82,7 +82,8 @@ h2 .push{margin-left:auto}
 .mini .c.zero .bar{background:#ebe8e6}
 .mini .c.hi .bar{background:var(--blue)}
 .mini .c.hi .n{color:var(--ink)}
-.mini .x{font-size:12px;color:var(--sub);margin-top:6px;white-space:nowrap}
+.mini .x{font-size:12px;color:var(--sub);margin-top:6px;white-space:nowrap;text-align:center;line-height:1.25}
+.mini .x small{display:block;font-size:9px;font-weight:500}
 .mini.wait .bar{height:0!important}
 
 /* 円グラフ */

@@ -12,7 +12,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">
 <link rel="apple-touch-icon" href="icon-180-v2.png">
-<link rel="stylesheet" href="style.css?v=18">
+<link rel="stylesheet" href="style.css?v=19">
 </head>
 <body>
 <div class="app">
@@ -40,7 +40,7 @@
 
       <div class="row r2">
         <section class="card c-bar">
-          <h2>年号ごとの所持枚数<span class="push pill">昭和</span></h2>
+          <h2>年号ごとの所持枚数</h2>
           <div class="mini wait" id="chart" role="img" aria-label="年号ごとの所持枚数の棒グラフ"></div>
         </section>
         <section class="card c-donut">
@@ -60,7 +60,7 @@
   </div>
 </div>
 
-<script src="app.js?v=18"></script>
+<script src="app.js?v=19"></script>
 <script>
 const { YEARS, $, esc, fmtDate, fmt, store } = G10;
 const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -78,7 +78,7 @@ function render() {
   $("#top").textContent = best.length ? `昭和${best[0]}年 ${fmt(max)}枚` : "まだありません";
 
   $("#chart").innerHTML = YEARS.map(y =>
-    `<div class="c ${sums[y] === 0 ? "zero" : ""} ${max > 0 && sums[y] === max ? "hi" : ""}"><div class="n">${fmt(sums[y])}</div><div class="bar" data-h="${max ? sums[y] / max * 85 : 0}"></div><div class="x">${y}</div></div>`).join("");
+    `<div class="c ${sums[y] === 0 ? "zero" : ""} ${max > 0 && sums[y] === max ? "hi" : ""}"><div class="n">${fmt(sums[y])}</div><div class="bar" data-h="${max ? sums[y] / max * 85 : 0}"></div><div class="x"><small>昭和</small>${y}</div></div>`).join("");
   const chart = $("#chart");
   const grow = () => { chart.querySelectorAll(".bar").forEach(b => b.style.height = b.dataset.h + "%"); chart.classList.remove("wait"); };
   reduce ? grow() : requestAnimationFrame(() => requestAnimationFrame(grow));
