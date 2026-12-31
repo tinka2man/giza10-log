@@ -121,7 +121,7 @@ h2 .push{margin-left:auto}
 /* 最近の入手 */
 .recent{list-style:none;margin:0;padding:0}
 .recent li{display:flex;align-items:center;gap:14px;padding:11px 0}
-.recent .dt{flex:none;width:78px;font-size:12px;color:var(--sub);font-variant-numeric:tabular-nums}
+.recent .dt{align-self:flex-start;padding-top:2px;flex:none;width:78px;font-size:12px;color:var(--sub);font-variant-numeric:tabular-nums}
 .recent .tx{min-width:0;flex:1}
 .recent .tx b{display:block;font-size:14px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .recent .tx span{font-size:12px;color:var(--sub)}
