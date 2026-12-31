@@ -1,6 +1,6 @@
 /* Giza-10 Log: オフライン対応（ネット優先、つながらないときは保存分を表示） */
-const CACHE = "giza10-log-v11";
-const FILES = ["./", "index.html", "records.html", "style.css?v=11", "app.js?v=11", "icon.png", "icon-192.png", "icon-180-v2.png", "favicon-32.png", "manifest.webmanifest"];
+const CACHE = "giza10-log-v12";
+const FILES = ["./", "index.html", "records.html", "style.css?v=12", "app.js?v=12", "icon.png", "icon-192.png", "icon-180-v2.png", "favicon-32.png", "manifest.webmanifest"];
 self.addEventListener("install", e => { e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILES.map(f => new Request(f, { cache: "reload" })))).then(() => self.skipWaiting())); });
 self.addEventListener("activate", e => {
   e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k !== CACHE).map(k => caches.delete(k)))).then(() => self.clients.claim()));
