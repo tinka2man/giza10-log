@@ -40,7 +40,8 @@ header .hcoin{display:none}
 
 .content{padding:28px 32px 60px;max-width:1280px}
 .row{display:grid;gap:24px;margin-bottom:28px}
-.r2{grid-template-columns:minmax(0,3fr) minmax(0,2fr);grid-template-areas:"bar donut" "recent recent"}
+.r2{grid-template-columns:minmax(0,3fr) minmax(0,2fr);grid-template-areas:"bar donut" "value recent"}
+.c-value{grid-area:value}
 .c-bar{grid-area:bar;display:flex;flex-direction:column}
 .c-bar .mini{flex:1;min-height:230px}.c-donut{grid-area:donut}.c-recent{grid-area:recent}
 h2{font-size:17px;font-weight:700;margin:0 0 14px;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
@@ -100,6 +101,22 @@ h2 .push{margin-left:auto}
 .dleg li b{font-variant-numeric:tabular-nums}
 .dleg li.zero{color:var(--sub)}
 .dleg li.zero b{font-weight:500}
+
+/* 想定の資産価値 */
+.linkbtn{border:0;background:var(--bg);color:var(--blue);border-radius:999px;padding:5px 12px;font-size:12px;font-weight:700}
+.vmain{display:flex;align-items:baseline;gap:6px;color:var(--blue)}
+.vmain b{font-size:36px;font-weight:600;font-variant-numeric:tabular-nums;line-height:1.1}
+.vmain span{font-size:16px;font-weight:600}
+.vsub{margin-top:4px;font-size:13px;color:var(--sub)}
+.vsub b{font-weight:700;color:var(--ink);font-variant-numeric:tabular-nums}
+.vlist{list-style:none;margin:14px 0 0;padding:0;font-size:13px}
+.vlist li{display:flex;align-items:baseline;gap:10px;padding:7px 0;border-top:1px solid var(--line)}
+.vlist li span{font-weight:600;flex:none;width:68px}
+.vlist li em{flex:1;font-style:normal;color:var(--sub);font-variant-numeric:tabular-nums}
+.vlist li b{font-variant-numeric:tabular-nums}
+.vnote{margin:12px 0 0;font-size:11px;line-height:1.6;color:var(--sub)}
+.pin{display:flex;align-items:center;gap:6px;color:var(--sub);font-size:13px}
+.pin input{width:96px;height:38px;text-align:right;border:1px solid var(--line);border-radius:12px;padding:0 10px;font-size:16px;font-weight:700;background:#fff;color:var(--ink);color-scheme:light}
 
 /* 最近の入手 */
 .recent{list-style:none;margin:0;padding:0}
