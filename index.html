@@ -12,7 +12,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">
 <link rel="apple-touch-icon" href="icon-180-v2.png">
-<link rel="stylesheet" href="style.css?v=14">
+<link rel="stylesheet" href="style.css?v=18">
 </head>
 <body>
 <div class="app">
@@ -39,11 +39,18 @@
       </section>
 
       <div class="row r2">
-        <section class="card">
+        <section class="card c-bar">
           <h2>年号ごとの所持枚数<span class="push pill">昭和</span></h2>
           <div class="mini wait" id="chart" role="img" aria-label="年号ごとの所持枚数の棒グラフ"></div>
         </section>
-        <section class="card">
+        <section class="card c-donut">
+          <h2>年号ごとの割合</h2>
+          <div class="dwrap">
+            <div class="donut" id="donut" role="img" aria-label="年号ごとの割合の円グラフ"></div>
+            <ul class="dleg" id="dleg"></ul>
+          </div>
+        </section>
+        <section class="card c-recent">
           <h2>最近の入手</h2>
           <ul class="recent" id="recent"></ul>
           <a class="more" href="records.html">すべての記録を見る</a>
@@ -53,7 +60,7 @@
   </div>
 </div>
 
-<script src="app.js?v=14"></script>
+<script src="app.js?v=18"></script>
 <script>
 const { YEARS, $, esc, fmtDate, fmt, store } = G10;
 const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -75,6 +82,21 @@ function render() {
   const chart = $("#chart");
   const grow = () => { chart.querySelectorAll(".bar").forEach(b => b.style.height = b.dataset.h + "%"); chart.classList.remove("wait"); };
   reduce ? grow() : requestAnimationFrame(() => requestAnimationFrame(grow));
+
+  /* 円グラフ：年号ごとの割合 */
+  const COLORS = ["#f6d3c0", "#f2b999", "#ee9f73", "#ea854d", "#e0651f", "#d14001", "#a33000"];
+  const pct = n => total ? Math.round(n / total * 1000) / 10 : 0;
+  let acc = 0, segs = "";
+  const used = YEARS.filter(y => sums[y] > 0);
+  YEARS.forEach((y, i) => {
+    if (!sums[y]) return;
+    const p = sums[y] / total * 100, gap = used.length > 1 ? Math.min(0.7, p / 2) : 0;
+    segs += `<circle cx="21" cy="21" r="15.9155" fill="none" stroke="${COLORS[i]}" stroke-width="6" stroke-dasharray="${(p - gap).toFixed(3)} ${(100 - p + gap).toFixed(3)}" stroke-dashoffset="${(25 - acc).toFixed(3)}"/>`;
+    acc += p;
+  });
+  $("#donut").innerHTML = `<svg viewBox="0 0 42 42" aria-hidden="true"><circle cx="21" cy="21" r="15.9155" fill="none" stroke="#ebe8e6" stroke-width="6"/>${segs}</svg><div class="dc"><small>合計</small><b>${fmt(total)}</b><small>枚</small></div>`;
+  $("#donut").setAttribute("aria-label", total ? "年号ごとの割合：" + YEARS.filter(y => sums[y]).map(y => `昭和${y}年 ${pct(sums[y])}%`).join("、") : "まだ記録がありません");
+  $("#dleg").innerHTML = YEARS.map((y, i) => `<li class="${sums[y] ? "" : "zero"}"><i style="background:${COLORS[i]}"></i><span>昭和${y}年</span><b>${pct(sums[y])}%</b></li>`).join("");
 
   const groups = G10.group(rec).sort((a, b) => b.date.localeCompare(a.date) || b.id - a.id);
   $("#recent").innerHTML = groups.length ? groups.slice(0, 5).map(g => {

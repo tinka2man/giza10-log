@@ -40,7 +40,9 @@ header .hcoin{display:none}
 
 .content{padding:28px 32px 60px;max-width:1280px}
 .row{display:grid;gap:24px;margin-bottom:28px}
-.r2{grid-template-columns:minmax(0,3fr) minmax(0,2fr)}
+.r2{grid-template-columns:minmax(0,3fr) minmax(0,2fr);grid-template-areas:"bar donut" "recent recent"}
+.c-bar{grid-area:bar;display:flex;flex-direction:column}
+.c-bar .mini{flex:1;min-height:230px}.c-donut{grid-area:donut}.c-recent{grid-area:recent}
 h2{font-size:17px;font-weight:700;margin:0 0 14px;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
 h2 .push{margin-left:auto}
 .card{min-width:0;background:var(--white);border-radius:22px;padding:22px 24px;box-shadow:var(--shadow)}
@@ -73,6 +75,7 @@ h2 .push{margin-left:auto}
 
 /* 縦棒グラフ */
 .mini{display:flex;align-items:flex-end;gap:8px;height:230px;margin-top:8px}
+.c-bar .mini{height:auto}
 .mini .c{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%;min-width:0}
 .mini .n{white-space:nowrap;font-variant-numeric:tabular-nums;font-size:12px;font-weight:700;margin-bottom:4px;color:var(--sub)}
 .mini .bar{width:100%;max-width:34px;border-radius:10px;background:#f3cbb6;min-height:4px;transition:height .7s cubic-bezier(.2,.8,.2,1)}
@@ -81,6 +84,21 @@ h2 .push{margin-left:auto}
 .mini .c.hi .n{color:var(--ink)}
 .mini .x{font-size:12px;color:var(--sub);margin-top:6px;white-space:nowrap}
 .mini.wait .bar{height:0!important}
+
+/* 円グラフ */
+.dwrap{display:flex;align-items:center;gap:24px;flex-wrap:wrap;justify-content:center}
+.donut{position:relative;width:170px;height:170px;flex:none}
+.donut svg{display:block;width:100%;height:100%}
+.donut .dc{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.2}
+.donut .dc small{font-size:11px;color:var(--sub);font-weight:600}
+.donut .dc b{font-size:24px;font-variant-numeric:tabular-nums}
+.dleg{list-style:none;margin:0;padding:0;flex:1;min-width:170px;font-size:13px}
+.dleg li{display:flex;align-items:center;gap:8px;padding:4px 0}
+.dleg li i{width:10px;height:10px;border-radius:50%;flex:none}
+.dleg li span{flex:1}
+.dleg li b{font-variant-numeric:tabular-nums}
+.dleg li.zero{color:var(--sub)}
+.dleg li.zero b{font-weight:500}
 
 /* 最近の入手 */
 .recent{list-style:none;margin:0;padding:0}
@@ -171,7 +189,7 @@ tfoot td{border-bottom:0;font-weight:700}
 .w-total b{color:var(--blue);font-size:26px;font-variant-numeric:tabular-nums}
 .welcome .btn.wide{height:48px;margin-top:8px}
 .w-skip{display:block;margin:12px auto 0;border:0;background:none;color:var(--sub);font-size:13px;font-weight:600;padding:8px 12px}
-@media(max-width:1100px){.r2{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:1100px){.r2{grid-template-columns:minmax(0,1fr);grid-template-areas:none}.r2>*{grid-area:auto}}
 @media(max-width:860px){
   .app{display:block}
   body{padding-bottom:calc(68px + env(safe-area-inset-bottom))}
