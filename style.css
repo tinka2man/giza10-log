@@ -96,6 +96,8 @@ h2 .push{margin-left:auto}
 
 /* 記録テーブル */
 .tctl{margin-left:auto;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.demo-bar{background:var(--blue-l);color:var(--blue-d);border-radius:14px;padding:10px 14px;margin-bottom:16px;font-size:13px;font-weight:600}
+.demo-bar a{color:var(--blue);margin-left:10px;white-space:nowrap}
 .sumrow{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 10px}
 table{width:100%;border-collapse:collapse;font-size:14px}
 th{text-align:left;font-size:12px;color:var(--sub);font-weight:600;padding:10px 8px;border-bottom:1px solid var(--line);white-space:nowrap}

@@ -1,6 +1,10 @@
 /* Giza-10 Log 共通処理：保存・追加シート・ダミーデータ・バックアップ */
 (function () {
-  const KEY = "giza10-records-v1";
+  const params = new URLSearchParams(location.search);
+  if (params.get("demo") === "off") { sessionStorage.removeItem("giza10-demo-data"); location.replace(location.pathname); }
+  if (params.get("demo") === "data") sessionStorage.setItem("giza10-demo-data", "1");
+  const DEMO = sessionStorage.getItem("giza10-demo-data") === "1";
+  const KEY = DEMO ? "giza10-demo-v1" : "giza10-records-v1";
   const YEARS = [26, 27, 28, 29, 30, 32, 33];
   const ROUTES = ["お釣り", "もらった", "ネットで購入", "古銭店で購入", "その他"];
   const $ = (s, r = document) => r.querySelector(s);
@@ -8,6 +12,27 @@
   const today = () => { const d = new Date(); return new Date(d - d.getTimezoneOffset() * 6e4).toISOString().slice(0, 10); };
   const fmtDate = d => d.replace(/-/g, "/");
   const fmt = n => Number(n).toLocaleString("ja-JP");
+
+  /* ダミーデータ（複数年号をまとめて入手した記録を含む） */
+  function makeDummy() {
+  // [日付, 入手経路, メモ, [[年号, 枚数], ...]]  年号が複数あるものは「まとめて入手」
+  const demo = [
+    ["2024-03-12", "ネットで購入", "フリマアプリで購入", [[26, 1]]],
+    ["2024-05-03", "もらった", "祖父からもらった", [[27, 1], [28, 1]]],
+    ["2024-06-21", "古銭店で購入", "", [[26, 1], [29, 1]]],
+    ["2024-08-15", "その他", "実家の貯金箱から発見", [[28, 2], [30, 3], [32, 8], [33, 14]]],
+    ["2024-11-02", "お釣り", "コンビニのお釣り", [[32, 1]]],
+    ["2025-01-18", "もらった", "友達からもらった", [[30, 2], [33, 3]]],
+    ["2025-02-27", "お釣り", "スーパーのお釣り", [[33, 2]]],
+    ["2025-04-05", "ネットで購入", "ネットオークションでまとめ買い（100枚セット）", [[28, 5], [29, 3], [30, 12], [32, 48], [33, 32]]],
+    ["2025-07-14", "お釣り", "お祭りの屋台のお釣り", [[30, 1]]],
+    ["2025-09-20", "ネットで購入", "ネットオークションで大量落札", [[32, 230], [33, 410]]]
+  ];
+    const t = Date.now(), records = [];
+    let n = 0;
+    demo.forEach(([date, route, memo, items], i) => items.forEach(([year, count]) => records.push({ id: t + n++, batch: t + i, date, year, count, route, memo })));
+    return { records, count: demo.length };
+  }
 
   const store = {
     load() { try { return JSON.parse(localStorage.getItem(KEY) || "[]"); } catch { return []; } },
@@ -27,6 +52,8 @@
     map.forEach(g => g.items.sort((a, b) => a.year - b.year));
     return [...map.values()];
   }
+
+  if (DEMO && (params.get("demo") === "data" || !localStorage.getItem(KEY))) localStorage.setItem(KEY, JSON.stringify(makeDummy().records));
 
   const G10 = { group, YEARS, ROUTES, $, esc, today, fmtDate, fmt, store, onChange() {} };
   window.G10 = G10;
@@ -145,23 +172,9 @@
   $("#dummyBtn", sheet).onclick = () => {
     const all = store.load();
     if (all.length && !confirm("ダミーデータを追加しますか？（既存の記録は残ります）")) return;
-    // [日付, 入手経路, メモ, [[年号, 枚数], ...]]  年号が複数あるものは「まとめて入手」
-    const demo = [
-      ["2024-03-12", "ネットで購入", "フリマアプリで購入", [[26, 1]]],
-      ["2024-05-03", "もらった", "祖父からもらった", [[27, 1], [28, 1]]],
-      ["2024-06-21", "古銭店で購入", "", [[26, 1], [29, 1]]],
-      ["2024-08-15", "その他", "実家の貯金箱から発見", [[28, 2], [30, 3], [32, 8], [33, 14]]],
-      ["2024-11-02", "お釣り", "コンビニのお釣り", [[32, 1]]],
-      ["2025-01-18", "もらった", "友達からもらった", [[30, 2], [33, 3]]],
-      ["2025-02-27", "お釣り", "スーパーのお釣り", [[33, 2]]],
-      ["2025-04-05", "ネットで購入", "ネットオークションでまとめ買い（100枚セット）", [[28, 5], [29, 3], [30, 12], [32, 48], [33, 32]]],
-      ["2025-07-14", "お釣り", "お祭りの屋台のお釣り", [[30, 1]]],
-      ["2025-09-20", "ネットで購入", "ネットオークションで大量落札", [[32, 230], [33, 410]]]
-    ];
-    const t = Date.now();
-    let n = 0;
-    demo.forEach(([date, route, memo, items], i) => items.forEach(([year, count]) => all.push({ id: t + n++, batch: t + i, date, year, count, route, memo })));
-    store.save(all); close(); G10.onChange(); toast(`ダミーデータを${demo.length}件入れました`);
+    const made = makeDummy();
+    made.records.forEach(r => all.push(r));
+    store.save(all); close(); G10.onChange(); toast(`ダミーデータを${made.count}件入れました`);
   };
   $("#exportBtn", sheet).onclick = () => {
     const a = document.createElement("a");
@@ -264,10 +277,16 @@
   G10.showInstallGuide = () => { if (!sheet.hidden) close(); installGuide(true); };
 
   G10.showWelcome = () => { if (!sheet.hidden) close(); welcome(true); };
-  const demoMode = new URLSearchParams(location.search).get("demo");
+  if (DEMO) {
+    const bar = document.createElement("div");
+    bar.className = "demo-bar";
+    bar.innerHTML = `デモデータを表示中です。実際の記録には影響しません。<a href="?demo=off">終了する</a>`;
+    const c = $(".content"); if (c) c.prepend(bar);
+  }
+  const demoMode = params.get("demo");
   if (demoMode === "welcome") welcome(true);
   else if (demoMode === "install") installGuide(true);
-  else if (!store.load().length && !localStorage.getItem(FLAG)) {
+  else if (!DEMO && !store.load().length && !localStorage.getItem(FLAG)) {
     const mobile = isIOS || isAndroid;
     if (mobile && !standalone() && !localStorage.getItem(SKIP)) installGuide(false, welcome);
     else welcome();
