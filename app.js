@@ -14,7 +14,21 @@
     save(r) { localStorage.setItem(KEY, JSON.stringify(r)); }
   };
 
-  const G10 = { YEARS, ROUTES, $, esc, today, fmtDate, fmt, store, onChange() {} };
+  /* まとめて入手した記録（同じ batch）を1件にまとめる。batch がない古い記録は、1件ずつ別扱い */
+  function group(recs, onlyYear) {
+    const map = new Map();
+    recs.forEach(r => {
+      if (onlyYear && r.year != onlyYear) return;
+      const k = String(r.batch ?? r.id);
+      if (!map.has(k)) map.set(k, { key: k, date: r.date, route: r.route || "", memo: r.memo || "", items: [], total: 0, id: r.id });
+      const g = map.get(k);
+      g.items.push({ year: r.year, count: r.count }); g.total += r.count; g.id = Math.max(g.id, r.id);
+    });
+    map.forEach(g => g.items.sort((a, b) => a.year - b.year));
+    return [...map.values()];
+  }
+
+  const G10 = { group, YEARS, ROUTES, $, esc, today, fmtDate, fmt, store, onChange() {} };
   window.G10 = G10;
 
   function toast(msg) {
@@ -118,7 +132,7 @@
     const date = getDate(), memo = $("#fMemo", sheet).value.trim();
     const all = store.load(), t = Date.now();
     let kinds = 0;
-    YEARS.forEach((y, k) => { const c = aNum(aIn[k]); if (c > 0) { kinds++; all.push({ id: t + k, date, year: y, count: c, route, memo }); } });
+    YEARS.forEach((y, k) => { const c = aNum(aIn[k]); if (c > 0) { kinds++; all.push({ id: t + k, batch: t, date, year: y, count: c, route, memo }); } });
     store.save(all);
     const total = aSum();
     $("#fMemo", sheet).value = ""; resetCounts();
@@ -202,8 +216,8 @@
     $("#wForm", w).addEventListener("submit", e => {
       e.preventDefault();
       if (demo) { done(); toast("デモなので保存していません"); return; }
-      const all = store.load(), d = today();
-      YEARS.forEach((y, k) => { const c = num(inputs[k]); if (c > 0) all.push({ id: Date.now() + k, date: d, year: y, count: c, memo: "最初から持っていた分" }); });
+      const all = store.load(), d = today(), t0 = Date.now();
+      YEARS.forEach((y, k) => { const c = num(inputs[k]); if (c > 0) all.push({ id: t0 + k, batch: t0, date: d, year: y, count: c, memo: "最初から持っていた分" }); });
       store.save(all); done(); G10.onChange();
       const t = inputs.reduce((a, i) => a + num(i), 0);
       if (t > 0) toast(`${fmt(t)}枚を記録しました`);

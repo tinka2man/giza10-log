@@ -85,6 +85,7 @@ h2 .push{margin-left:auto}
 /* 最近の入手 */
 .recent{list-style:none;margin:0;padding:0}
 .recent li{display:flex;align-items:center;gap:14px;padding:11px 0}
+.recent .ic.many{font-size:13px}
 .recent .ic{width:46px;height:46px;border-radius:50%;display:grid;place-items:center;flex:none;background:var(--blue-l);color:var(--blue);font-weight:800;font-size:16px}
 .recent .tx{min-width:0;flex:1}
 .recent .tx b{display:block;font-size:14px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -100,7 +101,12 @@ table{width:100%;border-collapse:collapse;font-size:14px}
 th{text-align:left;font-size:12px;color:var(--sub);font-weight:600;padding:10px 8px;border-bottom:1px solid var(--line);white-space:nowrap}
 td{padding:13px 8px;border-bottom:1px solid var(--line);vertical-align:top}
 td.date,td.yr,td.del,td.route{white-space:nowrap}
-td.yr{font-weight:600}
+td.items{min-width:170px}
+.it{display:flex;justify-content:space-between;gap:20px;line-height:1.7}
+.it span{font-weight:600}
+.it b{color:var(--blue);font-weight:800;font-variant-numeric:tabular-nums;white-space:nowrap}
+.it.tot{margin-top:4px;padding-top:4px;border-top:1px dashed var(--line);font-size:13px}
+.it.tot span{color:var(--sub);font-weight:600}
 td.memo{color:var(--sub);white-space:pre-wrap;word-break:break-word}
 td.num,th.num{text-align:right;white-space:nowrap;font-weight:800;color:var(--blue);font-variant-numeric:tabular-nums}
 th.num{color:var(--sub);font-weight:600}
@@ -193,14 +199,13 @@ tfoot td{border-bottom:0;font-weight:700}
   /* 表はスマホではカード行に */
   table,tbody,tfoot{display:block}
   thead{display:none}
-  tbody tr{display:grid;grid-template-columns:1fr auto auto;grid-template-areas:"yr num del" "date route route" "memo memo memo";gap:2px 12px;align-items:center;padding:12px 0;border-bottom:1px solid var(--line)}
+  tbody tr{display:grid;grid-template-columns:1fr auto;grid-template-areas:"items del" "date route" "memo memo";gap:2px 12px;align-items:center;padding:12px 0;border-bottom:1px solid var(--line)}
   tbody td{padding:0;border:0}
-  td.yr{grid-area:yr;font-size:15px}
-  td.num{grid-area:num;font-size:16px}
+  td.items{grid-area:items;font-size:15px;min-width:0}
   td.del{grid-area:del}
   td.date{grid-area:date;font-size:12px;color:var(--sub)}
   td.memo{grid-area:memo;font-size:13px}
-  td.route{grid-area:route;justify-self:start}
+  td.route{grid-area:route;justify-self:end}
   td.route:empty,td.memo:empty{display:none}
   tbody td.empty{grid-column:1/-1;grid-area:auto}
   tfoot tr{display:flex;justify-content:space-between;padding:12px 0}

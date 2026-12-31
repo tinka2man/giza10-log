@@ -12,7 +12,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">
 <link rel="apple-touch-icon" href="icon-180-v2.png">
-<link rel="stylesheet" href="style.css?v=10">
+<link rel="stylesheet" href="style.css?v=11">
 </head>
 <body>
 <div class="app">
@@ -53,7 +53,7 @@
   </div>
 </div>
 
-<script src="app.js?v=10"></script>
+<script src="app.js?v=11"></script>
 <script>
 const { YEARS, $, esc, fmtDate, fmt, store } = G10;
 const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -76,8 +76,12 @@ function render() {
   const grow = () => { chart.querySelectorAll(".bar").forEach(b => b.style.height = b.dataset.h + "%"); chart.classList.remove("wait"); };
   reduce ? grow() : requestAnimationFrame(() => requestAnimationFrame(grow));
 
-  $("#recent").innerHTML = sorted.length ? sorted.slice(0, 5).map(r =>
-    `<li><div class="ic">${r.year}</div><div class="tx"><b>${r.memo ? esc(r.memo) : (r.route ? esc(r.route) : "メモなし")}</b><span>${fmtDate(r.date)}　昭和${r.year}年${r.memo && r.route ? "　" + esc(r.route) : ""}</span></div><span class="pf">+${fmt(r.count)}枚</span></li>`).join("")
+  const groups = G10.group(rec).sort((a, b) => b.date.localeCompare(a.date) || b.id - a.id);
+  $("#recent").innerHTML = groups.length ? groups.slice(0, 5).map(g => {
+    const many = g.items.length > 1;
+    const years = "昭和" + g.items.map(i => i.year).join("・") + "年";
+    return `<li><div class="ic${many ? " many" : ""}">${many ? g.items.length + "種" : g.items[0].year}</div><div class="tx"><b>${g.memo ? esc(g.memo) : (g.route ? esc(g.route) : "メモなし")}</b><span>${fmtDate(g.date)}　${years}${g.memo && g.route ? "　" + esc(g.route) : ""}</span></div><span class="pf">+${fmt(g.total)}枚</span></li>`;
+  }).join("")
     : `<li class="empty">まだ記録がありません。右上の「入手を記録」から追加できます。</li>`;
 }
 G10.onChange = render;
