@@ -31,7 +31,10 @@
       <div class="sheet-h"><span id="sheetTitle">入手を記録</span>
         <button type="button" data-close aria-label="閉じる"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
       <form id="addForm">
-        <div class="fld"><label for="fDate">入手した年月日</label><input type="date" id="fDate" required></div>
+        <div class="fld"><span id="dLabel">入手した年月日</span>
+          <div class="dsel" role="group" aria-labelledby="dLabel">
+            <select id="dY" aria-label="年"></select><select id="dM" aria-label="月"></select><select id="dD" aria-label="日"></select>
+          </div></div>
         <div class="fld"><span>年号ごとの枚数（まとめて入手したときは、複数の年号に入力できます）</span>
           <div class="w-list a-list">${YEARS.map(y => `
             <div class="w-row"><label for="a${y}">昭和${y}年</label>
@@ -63,10 +66,10 @@
   let opener = null;
   function open() {
     opener = document.activeElement;
-    $("#fDate", sheet).value = today();
+    setDate(today());
     sheet.hidden = false;
     resetCounts();
-    $("#fDate", sheet).focus();
+    $("#dY", sheet).focus();
   }
   function close() { sheet.hidden = true; if (opener) opener.focus(); }
   document.addEventListener("click", e => {
@@ -74,6 +77,21 @@
     if (e.target.closest("[data-close]") && !sheet.hidden) close();
   });
   document.addEventListener("keydown", e => { if (e.key === "Escape" && !sheet.hidden) close(); });
+
+  /* 日付：年・月・日の選択式（端末の設定で和暦表示になるカレンダー入力は使わない） */
+  const dY = $("#dY", sheet), dM = $("#dM", sheet), dD = $("#dD", sheet);
+  const thisYear = new Date().getFullYear();
+  for (let y = thisYear; y >= 1950; y--) dY.add(new Option(`${y}年`, y));
+  for (let m = 1; m <= 12; m++) dM.add(new Option(`${m}月`, m));
+  function fillDays() {
+    const keep = +dD.value || 1, n = new Date(+dY.value, +dM.value, 0).getDate();
+    dD.innerHTML = "";
+    for (let d = 1; d <= n; d++) dD.add(new Option(`${d}日`, d));
+    dD.value = Math.min(keep, n);
+  }
+  dY.onchange = dM.onchange = fillDays;
+  function setDate(str) { const [y, m, d] = str.split("-").map(Number); dY.value = y; dM.value = m; fillDays(); dD.value = d; }
+  function getDate() { const p = n => String(n).padStart(2, "0"); return `${dY.value}-${p(dM.value)}-${p(dD.value)}`; }
 
   const aIn = YEARS.map(y => $("#a" + y, sheet));
   const aNum = i => Math.max(0, parseInt(i.value) || 0);
@@ -91,7 +109,7 @@
   $("#addForm", sheet).addEventListener("submit", e => {
     e.preventDefault();
     if (aSum() === 0) { $("#aErr", sheet).hidden = false; return; }
-    const date = $("#fDate", sheet).value, memo = $("#fMemo", sheet).value.trim();
+    const date = getDate(), memo = $("#fMemo", sheet).value.trim();
     const all = store.load(), t = Date.now();
     let kinds = 0;
     YEARS.forEach((y, k) => { const c = aNum(aIn[k]); if (c > 0) { kinds++; all.push({ id: t + k, date, year: y, count: c, memo }); } });
