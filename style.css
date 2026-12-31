@@ -117,15 +117,17 @@ tfoot td{border-bottom:0;font-weight:700}
 .sheet-h button{width:36px;height:36px;padding:0;border:0;border-radius:50%;background:var(--bg);color:var(--sub);display:grid;place-items:center}
 .sheet-h svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round}
 .fld{margin-top:14px}
-.fld label:not(.chips label),.fld>span{display:block;font-size:12px;font-weight:600;color:var(--sub);margin-bottom:6px}
+.fld>label,.fld>span{display:block;font-size:12px;font-weight:600;color:var(--sub);margin-bottom:6px}
 .fld input[type=date],.fld input[type=number],.fld textarea{width:100%;border:1px solid var(--line);border-radius:12px;padding:10px 12px;background:#fff;color-scheme:light}
 .fld textarea{min-height:76px;resize:vertical}
-.chips{display:flex;flex-wrap:wrap;gap:8px}
-.chips input{position:absolute;opacity:0;pointer-events:none}
-.chips label{background:var(--bg);color:var(--sub);border-radius:999px;padding:7px 14px;font-size:13px;font-weight:600;cursor:pointer}
-.chips input:checked+label{background:var(--blue);color:#fff}
-.chips input:focus-visible+label{outline:2px solid var(--blue);outline-offset:2px}
-.f2{display:grid;grid-template-columns:1fr 110px;gap:12px}
+.sheet .a-list{padding:2px 14px;background:var(--bg);box-shadow:none;border-radius:16px}
+.a-list .w-row{padding:7px 0;border-bottom-color:#e4e1de}
+.a-list .w-row:last-child{border-bottom:0}
+.a-list .step input{width:84px;padding:0;background:#fff}
+.fld .a-list .w-row label{font-size:15px;font-weight:700;color:var(--ink);margin:0}
+.a-total{text-align:right;margin-top:8px;color:var(--sub);font-size:13px;font-weight:600}
+.a-total b{color:var(--blue);font-size:20px;font-variant-numeric:tabular-nums}
+.f-err{margin-top:8px;color:#c0392b;font-size:13px;font-weight:600}
 .sheet .btn.wide{margin-top:18px;height:46px}
 .sheet details{border-top:1px solid var(--line);margin-top:18px;padding-top:12px}
 .sheet summary{font-weight:700;cursor:pointer;font-size:14px}

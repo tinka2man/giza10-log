@@ -31,11 +31,18 @@
       <div class="sheet-h"><span id="sheetTitle">入手を記録</span>
         <button type="button" data-close aria-label="閉じる"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
       <form id="addForm">
-        <div class="fld"><span>年号</span>
-          <div class="chips">${YEARS.map(y => `<input type="radio" name="year" id="yr${y}" value="${y}"${y === 33 ? " checked" : ""}><label for="yr${y}">昭和${y}年</label>`).join("")}</div></div>
-        <div class="fld f2">
-          <div><label for="fDate">入手した年月日</label><input type="date" id="fDate" required></div>
-          <div><label for="fCount">枚数</label><input type="number" id="fCount" min="1" value="1" required></div>
+        <div class="fld"><label for="fDate">入手した年月日</label><input type="date" id="fDate" required></div>
+        <div class="fld"><span>年号ごとの枚数（まとめて入手したときは、複数の年号に入力できます）</span>
+          <div class="w-list a-list">${YEARS.map(y => `
+            <div class="w-row"><label for="a${y}">昭和${y}年</label>
+              <div class="step">
+                <button type="button" data-d="-1" data-y="${y}" aria-label="昭和${y}年を1枚減らす">−</button>
+                <input type="number" id="a${y}" min="0" value="0" inputmode="numeric">
+                <button type="button" data-d="1" data-y="${y}" aria-label="昭和${y}年を1枚増やす">＋</button>
+              </div></div>`).join("")}
+          </div>
+          <div class="a-total">合計 <b id="aTotal">0</b> 枚</div>
+          <div class="f-err" id="aErr" role="alert" hidden>どれかの年号に、1枚以上の枚数を入力してください。</div>
         </div>
         <div class="fld"><label for="fMemo">メモ（どう入手したか）</label><textarea id="fMemo" placeholder="例：コンビニのお釣りでもらった"></textarea></div>
         <button class="btn wide" type="submit">記録する</button>
@@ -58,7 +65,8 @@
     opener = document.activeElement;
     $("#fDate", sheet).value = today();
     sheet.hidden = false;
-    $("#fCount", sheet).focus();
+    resetCounts();
+    $("#fDate", sheet).focus();
   }
   function close() { sheet.hidden = true; if (opener) opener.focus(); }
   document.addEventListener("click", e => {
@@ -67,18 +75,31 @@
   });
   document.addEventListener("keydown", e => { if (e.key === "Escape" && !sheet.hidden) close(); });
 
+  const aIn = YEARS.map(y => $("#a" + y, sheet));
+  const aNum = i => Math.max(0, parseInt(i.value) || 0);
+  const aSum = () => aIn.reduce((t, i) => t + aNum(i), 0);
+  function updTotal() { $("#aTotal", sheet).textContent = fmt(aSum()); if (aSum() > 0) $("#aErr", sheet).hidden = true; }
+  function resetCounts() { aIn.forEach(i => i.value = 0); updTotal(); $("#aErr", sheet).hidden = true; }
+  $("#addForm", sheet).addEventListener("click", e => {
+    const b = e.target.closest("button[data-d]");
+    if (!b) return;
+    const i = $("#a" + b.dataset.y, sheet);
+    i.value = Math.max(0, aNum(i) + +b.dataset.d); updTotal();
+  });
+  $("#addForm", sheet).addEventListener("input", updTotal);
+
   $("#addForm", sheet).addEventListener("submit", e => {
     e.preventDefault();
-    const rec = {
-      id: Date.now(),
-      date: $("#fDate", sheet).value,
-      year: +$("input[name=year]:checked", sheet).value,
-      count: Math.max(1, parseInt($("#fCount", sheet).value) || 1),
-      memo: $("#fMemo", sheet).value.trim()
-    };
-    const all = store.load(); all.push(rec); store.save(all);
-    $("#fMemo", sheet).value = ""; $("#fCount", sheet).value = 1;
-    close(); G10.onChange(); toast(`昭和${rec.year}年を${fmt(rec.count)}枚、記録しました`);
+    if (aSum() === 0) { $("#aErr", sheet).hidden = false; return; }
+    const date = $("#fDate", sheet).value, memo = $("#fMemo", sheet).value.trim();
+    const all = store.load(), t = Date.now();
+    let kinds = 0;
+    YEARS.forEach((y, k) => { const c = aNum(aIn[k]); if (c > 0) { kinds++; all.push({ id: t + k, date, year: y, count: c, memo }); } });
+    store.save(all);
+    const total = aSum();
+    $("#fMemo", sheet).value = ""; resetCounts();
+    close(); G10.onChange();
+    toast(kinds === 1 ? `${fmt(total)}枚を記録しました` : `${kinds}種類・${fmt(total)}枚を記録しました`);
   });
 
   $("#demoBtn", sheet).onclick = () => G10.showWelcome();
