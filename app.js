@@ -2,6 +2,7 @@
 (function () {
   const KEY = "giza10-records-v1";
   const YEARS = [26, 27, 28, 29, 30, 32, 33];
+  const ROUTES = ["お釣り", "もらった", "ネットで購入", "古銭店で購入", "その他"];
   const $ = (s, r = document) => r.querySelector(s);
   const esc = s => String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
   const today = () => { const d = new Date(); return new Date(d - d.getTimezoneOffset() * 6e4).toISOString().slice(0, 10); };
@@ -13,7 +14,7 @@
     save(r) { localStorage.setItem(KEY, JSON.stringify(r)); }
   };
 
-  const G10 = { YEARS, $, esc, today, fmtDate, fmt, store, onChange() {} };
+  const G10 = { YEARS, ROUTES, $, esc, today, fmtDate, fmt, store, onChange() {} };
   window.G10 = G10;
 
   function toast(msg) {
@@ -47,7 +48,9 @@
           <div class="a-total">合計 <b id="aTotal">0</b> 枚</div>
           <div class="f-err" id="aErr" role="alert" hidden>どれかの年号に、1枚以上の枚数を入力してください。</div>
         </div>
-        <div class="fld"><label for="fMemo">メモ（どう入手したか）</label><textarea id="fMemo" placeholder="例：コンビニのお釣りでもらった"></textarea></div>
+        <div class="fld"><span id="rLabel">入手した経路（任意）</span>
+          <div class="rchips" role="group" aria-labelledby="rLabel">${ROUTES.map(r => `<button type="button" class="rchip" data-route="${r}" aria-pressed="false">${r}</button>`).join("")}</div></div>
+        <div class="fld"><label for="fMemo">メモ（補足があれば）</label><textarea id="fMemo" placeholder="例：コンビニで1枚だけ混ざっていた"></textarea></div>
         <button class="btn wide" type="submit">記録する</button>
       </form>
       <details><summary>データの管理</summary>
@@ -97,7 +100,10 @@
   const aNum = i => Math.max(0, parseInt(i.value) || 0);
   const aSum = () => aIn.reduce((t, i) => t + aNum(i), 0);
   function updTotal() { $("#aTotal", sheet).textContent = fmt(aSum()); if (aSum() > 0) $("#aErr", sheet).hidden = true; }
-  function resetCounts() { aIn.forEach(i => i.value = 0); updTotal(); $("#aErr", sheet).hidden = true; }
+  let route = "";
+  function setRoute(r) { route = r; sheet.querySelectorAll(".rchip").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.route === r))); }
+  $(".rchips", sheet).addEventListener("click", e => { const b = e.target.closest(".rchip"); if (b) setRoute(route === b.dataset.route ? "" : b.dataset.route); });
+  function resetCounts() { setRoute(""); aIn.forEach(i => i.value = 0); updTotal(); $("#aErr", sheet).hidden = true; }
   $("#addForm", sheet).addEventListener("click", e => {
     const b = e.target.closest("button[data-d]");
     if (!b) return;
@@ -112,7 +118,7 @@
     const date = getDate(), memo = $("#fMemo", sheet).value.trim();
     const all = store.load(), t = Date.now();
     let kinds = 0;
-    YEARS.forEach((y, k) => { const c = aNum(aIn[k]); if (c > 0) { kinds++; all.push({ id: t + k, date, year: y, count: c, memo }); } });
+    YEARS.forEach((y, k) => { const c = aNum(aIn[k]); if (c > 0) { kinds++; all.push({ id: t + k, date, year: y, count: c, route, memo }); } });
     store.save(all);
     const total = aSum();
     $("#fMemo", sheet).value = ""; resetCounts();
@@ -136,7 +142,7 @@
       ["2025-02-27", 33, 6, "スーパーのお釣り"],
       ["2025-04-05", 33, 3, "ネットオークションで購入"],
       ["2025-07-14", 30, 1, "お祭りの屋台でお釣り"]
-    ].forEach(([date, year, count, memo], i) => all.push({ id: Date.now() + i, date, year, count, memo }));
+    ].forEach(([date, year, count, memo], i) => all.push({ id: Date.now() + i, date, year, count, route: { "フリマアプリで購入": "ネットで購入", "ネットオークションで購入": "ネットで購入", "祖父からもらった": "もらった", "古銭店で購入": "古銭店で購入", "コンビニのお釣りでもらった": "お釣り", "スーパーのお釣り": "お釣り", "お祭りの屋台でお釣り": "お釣り" }[memo] || "その他", memo }));
     store.save(all); close(); G10.onChange(); toast("ダミーデータを10件入れました");
   };
   $("#exportBtn", sheet).onclick = () => {
