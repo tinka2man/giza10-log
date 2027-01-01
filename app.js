@@ -80,11 +80,11 @@
       <div class="sheet-h"><span id="sheetTitle">入手を記録</span>
         <button type="button" data-close aria-label="閉じる"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
       <form id="addForm">
-        <div class="fld"><span id="dLabel">入手した年月日</span>
+        <div class="fld" data-full><span id="dLabel">入手した年月日</span>
           <div class="dsel" role="group" aria-labelledby="dLabel">
             <select id="dY" aria-label="年"></select><select id="dM" aria-label="月"></select><select id="dD" aria-label="日"></select>
           </div></div>
-        <div class="fld"><span>年号ごとの枚数（まとめて入手したときは、複数の年号に入力できます）</span>
+        <div class="fld"><span id="cLabel">年号ごとの枚数（まとめて入手したときは、複数の年号に入力できます）</span>
           <div class="w-list a-list">${YEARS.map(y => `
             <div class="w-row"><label for="a${y}">昭和${y}年</label>
               <div class="step">
@@ -96,10 +96,10 @@
           <div class="a-total">合計 <b id="aTotal">0</b> 枚</div>
           <div class="f-err" id="aErr" role="alert" hidden>どれかの年号に、1枚以上の枚数を入力してください。</div>
         </div>
-        <div class="fld"><span id="rLabel">入手した経路（任意）</span>
+        <div class="fld" data-full><span id="rLabel">入手した経路（任意）</span>
           <div class="rchips" role="group" aria-labelledby="rLabel">${ROUTES.map(r => `<button type="button" class="rchip" data-route="${r}" aria-pressed="false">${r}</button>`).join("")}</div></div>
-        <div class="fld"><label for="fMemo">メモ（補足があれば）</label><textarea id="fMemo" placeholder="例：コンビニで1枚だけ混ざっていた"></textarea></div>
-        <button class="btn wide" type="submit">記録する</button>
+        <div class="fld" data-full><label for="fMemo">メモ（補足があれば）</label><textarea id="fMemo" placeholder="例：コンビニで1枚だけ混ざっていた"></textarea></div>
+        <button class="btn wide" type="submit" id="aSubmit">記録する</button>
       </form>
       <details><summary>データの管理</summary>
         <div class="row-btns">
@@ -114,8 +114,18 @@
     </div>`;
   document.body.appendChild(sheet);
 
+  let first = false;
+  function setFirst(on) {
+    first = on;
+    sheet.querySelectorAll("[data-full]").forEach(el => { el.hidden = on; });
+    $("#sheetTitle", sheet).textContent = on ? "ギザ10の所持枚数を入力" : "入手を記録";
+    $("#cLabel", sheet).textContent = on ? "年号ごとの枚数を入力すると、最初の記録として登録されます。" : "年号ごとの枚数（まとめて入手したときは、複数の年号に入力できます）";
+    $("#aSubmit", sheet).textContent = on ? "この内容ではじめる" : "記録する";
+  }
   let opener = null;
   function open() {
+    /* 所持0枚のときは、最初の「所持枚数の登録」として同じ画面を開く */
+    setFirst(!store.load().length);
     opener = document.activeElement;
     setDate(today());
     sheet.hidden = false;
@@ -163,12 +173,14 @@
   $("#addForm", sheet).addEventListener("submit", e => {
     e.preventDefault();
     if (aSum() === 0) { $("#aErr", sheet).hidden = false; return; }
-    const date = getDate(), memo = $("#fMemo", sheet).value.trim();
+    const date = first ? today() : getDate(), memo = first ? "最初から持っていた分" : $("#fMemo", sheet).value.trim();
+    if (first) localStorage.setItem(FLAG, "1");
     const all = store.load(), t = Date.now();
     let kinds = 0;
     YEARS.forEach((y, k) => { const c = aNum(aIn[k]); if (c > 0) { kinds++; all.push({ id: t + k, batch: t, date, year: y, count: c, route, memo }); } });
     store.save(all);
     const total = aSum();
+    if (first) route = "";
     $("#fMemo", sheet).value = ""; resetCounts();
     close(); G10.onChange();
     toast(kinds === 1 ? `${fmt(total)}枚を記録しました` : `${kinds}種類・${fmt(total)}枚を記録しました`);
