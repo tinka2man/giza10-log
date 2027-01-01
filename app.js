@@ -62,7 +62,8 @@
   }
   if (DEMO && (params.get("demo") === "data" || !localStorage.getItem(KEY))) localStorage.setItem(KEY, JSON.stringify(params.get("counts") ? demoFromCounts(params.get("counts")) : makeDummy().records));
 
-  const G10 = { group, YEARS, ROUTES, $, esc, today, fmtDate, fmt, store, onChange() {} };
+  const COLORS = ["#4eaaa6", "#b8d19b", "#e7df9a", "#e9c65f", "#f98a30", "#c5440f", "#8c2d08"];
+  const G10 = { group, YEARS, ROUTES, COLORS, yearColor: y => COLORS[YEARS.indexOf(+y)], $, esc, today, fmtDate, fmt, store, onChange() {} };
   window.G10 = G10;
 
   function toast(msg) {

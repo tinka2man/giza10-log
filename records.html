@@ -12,7 +12,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">
 <link rel="apple-touch-icon" href="icon-180-v2.png">
-<link rel="stylesheet" href="style.css?v=46">
+<link rel="stylesheet" href="style.css?v=47">
 </head>
 <body>
 <div class="app">
@@ -45,6 +45,7 @@
             </select>
           </span>
         </h2>
+        <div class="ylegend" id="ylegend" aria-label="年号ごとの色"></div>
         <div class="sumrow"><span class="pill"><span id="cnt">0</span>件</span><span class="pill">合計 <span id="sum">0</span>枚</span></div>
         <table>
           <thead><tr><th>入手した年月日</th><th>年号と枚数</th><th>入手経路</th><th>メモ</th><th></th></tr></thead>
@@ -56,9 +57,10 @@
   </div>
 </div>
 
-<script src="app.js?v=46"></script>
+<script src="app.js?v=47"></script>
 <script>
-const { YEARS, $, esc, fmtDate, fmt, store } = G10;
+const { YEARS, $, esc, fmtDate, fmt, store, yearColor } = G10;
+$("#ylegend").innerHTML = YEARS.map(y => `<span class="yl"><i style="background:${yearColor(y)}"></i>昭和${y}年</span>`).join("");
 $("#filter").innerHTML = `<option value="all">すべての年号</option>` + YEARS.map(y => `<option value="${y}">昭和${y}年</option>`).join("");
 $("#filter").onchange = render; $("#sort").onchange = render;
 
@@ -71,7 +73,7 @@ function render() {
   const total = rows.reduce((s, g) => s + g.total, 0);
   $("#cnt").textContent = fmt(rows.length); $("#sum").textContent = fmt(total);
   $("#body").innerHTML = rows.length ? rows.map(r =>
-    `<tr><td class="date">${fmtDate(r.date)}</td><td class="items">${r.items.map(i => `<div class="it"><span>昭和${i.year}年</span><b>${fmt(i.count)}枚</b></div>`).join("")}${r.items.length > 1 ? `<div class="it tot"><span>合計</span><b>${fmt(r.total)}枚</b></div>` : ""}</td>
+    `<tr><td class="date">${fmtDate(r.date)}</td><td class="items">${r.items.map(i => `<div class="it"><span><i class="yd" style="background:${yearColor(i.year)}"></i>昭和${i.year}年</span><b>${fmt(i.count)}枚</b></div>`).join("")}${r.items.length > 1 ? `<div class="it tot"><span>合計</span><b>${fmt(r.total)}枚</b></div>` : ""}</td>
      <td class="route">${r.route ? `<span class="pill">${esc(r.route)}</span>` : ""}</td><td class="memo">${esc(r.memo || "")}</td><td class="del"><button type="button" data-key="${r.key}">削除</button></td></tr>`).join("")
     : `<tr><td colspan="5" class="empty">${f === "all" ? "まだ記録がありません。右上の「入手を記録」から追加できます。" : "この年号の記録はまだありません。"}</td></tr>`;
   $("#foot").innerHTML = rows.length ? `<tr><td>合計</td><td class="items"><div class="it"><span></span><b>${fmt(total)}枚</b></div></td><td colspan="3"></td></tr>` : "";
