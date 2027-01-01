@@ -12,12 +12,12 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">
 <link rel="apple-touch-icon" href="icon-180-v2.png">
-<link rel="stylesheet" href="style.css?v=29">
+<link rel="stylesheet" href="style.css?v=30">
 </head>
 <body>
 <div class="app">
   <aside>
-    <div class="logo"><i class="coin"><img src="icon.png" alt=""></i><span><b class="ttl">Giza-10 Log</b><small>小さなメダルを集めよう</small></span></div>
+    <div class="logo"><i class="coin"><img src="icon-v2.png" alt=""></i><span><b class="ttl">Giza-10 Log</b><small>小さなメダルを集めよう</small></span></div>
     <nav>
       <a href="index.html"><svg viewBox="0 0 24 24"><path d="M3 11l9-8 9 8"/><path d="M5 10v10h14V10"/><path d="M10 20v-6h4v6"/></svg><span>ホーム</span></a>
       <a href="records.html" class="on" aria-current="page"><svg viewBox="0 0 24 24"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 8h8M8 12h8M8 16h5"/></svg><span>記録</span></a>
@@ -26,7 +26,7 @@
 
   <div class="main">
     <header>
-      <i class="coin hcoin"><img src="icon.png" alt=""></i>
+      <i class="coin hcoin"><img src="icon-v2.png" alt=""></i>
       <h1>Giza-10 Log<span class="tsub">小さなメダルを集めよう</span></h1>
       <span class="spacer"></span>
       <button class="btn" type="button" data-open-add><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>入手を記録</button>
@@ -56,7 +56,7 @@
   </div>
 </div>
 
-<script src="app.js?v=29"></script>
+<script src="app.js?v=30"></script>
 <script>
 const { YEARS, $, esc, fmtDate, fmt, store } = G10;
 $("#filter").innerHTML = `<option value="all">すべての年号</option>` + YEARS.map(y => `<option value="${y}">昭和${y}年</option>`).join("");
