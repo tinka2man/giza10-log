@@ -208,7 +208,8 @@ tfoot td{border-bottom:0;font-weight:700}
 @media(max-width:1100px){.r2{grid-template-columns:minmax(0,1fr);grid-template-areas:none}.r2>*{grid-area:auto}}
 @media(max-width:860px){
   .app{display:block}
-  body{padding-bottom:calc(92px + env(safe-area-inset-bottom))}
+  html{background:#f7f0d2}
+  body{background:var(--bg);min-height:100vh;padding-bottom:calc(92px + env(safe-area-inset-bottom))}
   aside{position:fixed;left:12px;right:12px;bottom:calc(10px + env(safe-area-inset-bottom));top:auto;height:auto;z-index:30;padding:0;background:var(--white);border-radius:22px;flex-direction:row;box-shadow:0 0 0 1px #e6e3e0,0 4px 24px rgba(42,37,34,.10)}
   nav{display:flex;width:100%;background:transparent;border-radius:0;box-shadow:none;padding:0}
   nav a{flex:1;flex-direction:column;gap:3px;padding:9px 2px 8px;font-size:10px;justify-content:center;align-items:center}
