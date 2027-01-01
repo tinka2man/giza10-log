@@ -4,7 +4,7 @@
   --shadow:0 0 0 1px #e6e3e0,0 1px 2px rgba(42,37,34,.04);
 }
 *{box-sizing:border-box}
-html{scroll-behavior:smooth}
+html{scroll-behavior:smooth;overflow-anchor:none;background:#fff}
 body{margin:0;background:var(--bg);color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,"Hiragino Sans","Noto Sans JP",Meiryo,sans-serif;line-height:1.55}
 button,input,select,textarea{font:inherit;color:inherit}
 button{cursor:pointer}
@@ -214,8 +214,8 @@ tfoot td{border-bottom:0;font-weight:700}
   nav a{flex:1;flex-direction:column;gap:3px;padding:9px 2px 8px;font-size:10px;justify-content:center;align-items:center}
   nav a svg{width:24px;height:24px}
   nav a.on::before{display:none}
-  .top{margin:0;padding:0;background:none;border-radius:0;overflow:visible}
-  header{padding:calc(12px + env(safe-area-inset-top)) 16px 12px;background:var(--bg)}
+  .top{display:contents}
+  header{position:sticky;top:0;z-index:20;padding:calc(12px + env(safe-area-inset-top)) 16px 12px;background:#fff}
   .logo{min-width:0}.logo .ttl{font-size:16px}
   header .btn{padding:0 16px;height:40px;white-space:nowrap;flex:none}
   .content{padding:20px 16px 24px}
