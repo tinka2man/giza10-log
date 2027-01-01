@@ -12,12 +12,24 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">
 <link rel="apple-touch-icon" href="icon-180-v2.png">
-<link rel="stylesheet" href="style.css?v=31">
+<link rel="stylesheet" href="style.css?v=39">
 </head>
 <body>
 <div class="app">
-  <aside>
+  <div class="top">
+  <header>
     <div class="logo"><i class="coin"><img src="icon-v2.png" alt=""></i><span><b class="ttl">Giza-10 Log</b><small>小さなメダルを集めよう</small></span></div>
+    <span class="spacer"></span>
+    <button class="btn" type="button" data-open-add><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>入手を記録</button>
+  </header>
+  <section class="band">
+    <div class="bhead">
+      <div class="hb"><small>合計枚数</small><div class="tot"><b id="total" style="font-weight:inherit">0</b><span>枚</span></div></div>
+    </div>
+    <div class="mini wait" id="chart" role="img" aria-label="年号ごとの所持枚数の棒グラフ"></div>
+  </section>
+  </div>
+  <aside>
     <nav>
       <a href="index.html" class="on" aria-current="page"><svg viewBox="0 0 24 24"><path d="M3 11l9-8 9 8"/><path d="M5 10v10h14V10"/><path d="M10 20v-6h4v6"/></svg><span>ホーム</span></a>
       <a href="records.html"><svg viewBox="0 0 24 24"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 8h8M8 12h8M8 16h5"/></svg><span>記録</span></a>
@@ -25,24 +37,8 @@
   </aside>
 
   <div class="main">
-    <header>
-      <i class="coin hcoin"><img src="icon-v2.png" alt=""></i>
-      <h1>Giza-10 Log<span class="tsub">小さなメダルを集めよう</span></h1>
-      <span class="spacer"></span>
-      <button class="btn" type="button" data-open-add><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>入手を記録</button>
-    </header>
-
     <div class="content">
-      <section class="hero">
-        <div class="hb"><small>合計枚数</small><div class="tot"><b id="total" style="font-weight:inherit">0</b><span>枚</span></div></div>
-        <div class="cr"><small>いちばん多い年号</small><b id="top">まだありません</b></div>
-      </section>
-
       <div class="row r2">
-        <section class="card c-bar">
-          <h2>年号ごとの所持枚数</h2>
-          <div class="mini wait" id="chart" role="img" aria-label="年号ごとの所持枚数の棒グラフ"></div>
-        </section>
         <section class="card c-donut">
           <h2>年号ごとの割合</h2>
           <div class="dwrap">
@@ -79,7 +75,7 @@
     </form>
   </div>
 </div>
-<script src="app.js?v=31"></script>
+<script src="app.js?v=39"></script>
 <script>
 const { YEARS, $, esc, fmtDate, fmt, store } = G10;
 const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -116,8 +112,6 @@ function render() {
 
   $("#total").textContent = fmt(total);
   const sorted = [...rec].sort((a, b) => b.date.localeCompare(a.date) || b.id - a.id);
-  const best = YEARS.filter(y => max > 0 && sums[y] === max);
-  $("#top").textContent = best.length ? `昭和${best[0]}年 ${fmt(max)}枚` : "まだありません";
 
   $("#chart").innerHTML = YEARS.map(y =>
     `<div class="c ${sums[y] === 0 ? "zero" : ""} ${max > 0 && sums[y] === max ? "hi" : ""}"><div class="n">${fmt(sums[y])}</div><div class="bar" data-h="${max ? sums[y] / max * 85 : 0}"></div><div class="x"><small>昭和</small>${y}</div></div>`).join("");
@@ -135,7 +129,7 @@ function render() {
     : `<li class="empty">記録を入れると、年号ごとの想定金額が表示されます。</li>`;
 
   /* 円グラフ：年号ごとの割合 */
-  const COLORS = ["#f6d3c0", "#f2b999", "#ee9f73", "#ea854d", "#e0651f", "#d14001", "#a33000"];
+  const COLORS = ["#4eaaa6", "#b8d19b", "#e7df9a", "#e9c65f", "#f98a30", "#c5440f", "#8c2d08"];
   const pct = n => total ? Math.round(n / total * 1000) / 10 : 0;
   let acc = 0, segs = "";
   const used = YEARS.filter(y => sums[y] > 0);

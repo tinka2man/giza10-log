@@ -1,5 +1,5 @@
 :root{
-  --blue:#d14001;--blue-d:#a33000;--blue-l:#fcebe2;--sky:#f26a2e;
+  --blue:#c5440f;--blue-d:#8c2d08;--blue-l:#fdefdc;--sky:#f98a30;
   --ink:#2a2522;--sub:#6f6964;--line:#eeebe8;--bg:#fff;--soft:#f3f3f3;--white:#fff;
   --shadow:0 0 0 1px #e6e3e0,0 1px 2px rgba(42,37,34,.04);
 }
@@ -14,8 +14,8 @@ button{cursor:pointer}
 .app{display:grid;grid-template-columns:250px 1fr;min-height:100vh;min-height:100dvh}
 
 /* サイドバー（PC） */
-aside{position:sticky;top:0;height:100vh;height:100dvh;padding:20px 0 20px 20px;display:flex;flex-direction:column}
-.logo{display:flex;align-items:center;gap:10px;padding:0 0 20px;font-weight:700;font-size:16px;line-height:1.25;white-space:nowrap}
+aside{position:sticky;top:0;align-self:start;padding:20px 0 20px 20px;display:flex;flex-direction:column}
+.logo{display:flex;align-items:center;gap:10px;padding:0;font-weight:700;font-size:16px;line-height:1.25;white-space:nowrap}
 .logo b.ttl{display:block;font-weight:700}
 .logo small,header h1 .tsub{display:block;margin-top:2px;font-size:9.5px;font-weight:500;line-height:1.3;color:var(--sub)}
 .coin{width:42px;height:42px;display:block;flex:none}
@@ -28,56 +28,38 @@ nav a.on::before{content:"";position:absolute;left:0;top:6px;bottom:6px;width:5p
 
 /* ヘッダー */
 .main{min-width:0}
-header{background:transparent;display:flex;align-items:center;gap:12px;padding:20px 20px 0}
-header h1{margin:0;font-size:20px;font-weight:700;line-height:1.25;display:none}
-header .hcoin{display:none}
+.top{grid-column:1/-1;margin:0;border-radius:0 0 28px 28px;overflow:hidden;background:#f7f0d2}
+header{display:flex;align-items:center;gap:12px;padding:20px 20px 8px}
+.top{padding-bottom:20px}
 .spacer{flex:1}
 .btn{background:var(--blue);color:#fff;border:0;border-radius:999px;padding:0 22px;height:42px;font-weight:700;font-size:14px;display:inline-flex;align-items:center;gap:8px;text-decoration:none}
 .btn:hover{background:var(--blue-d)}
 .btn svg{width:16px;height:16px;fill:none;stroke:#fff;stroke-width:2.4;stroke-linecap:round}
-.btn.ghost{background:var(--white);color:var(--blue);box-shadow:none;border:1px solid #f4cdb9}
+.btn.ghost{background:var(--white);color:var(--blue);box-shadow:none;border:1px solid #f2c9a4}
 .btn.ghost:hover{background:var(--blue-l)}
 .btn.wide{width:100%;justify-content:center}
 
 .content{padding:20px;max-width:1280px}
 .row{display:grid;gap:24px;margin-bottom:24px}
-.r2{grid-template-columns:minmax(0,3fr) minmax(0,2fr);grid-template-areas:"bar donut" "value value" "recent recent"}
+.r2{grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-areas:"donut value" "recent recent"}
 .c-value{grid-area:value}
-.c-bar{grid-area:bar;display:flex;flex-direction:column}
-.c-bar .mini{flex:1;min-height:230px}.c-donut{grid-area:donut}.c-recent{grid-area:recent}
+.c-donut{grid-area:donut}.c-recent{grid-area:recent}
 h2{font-size:17px;font-weight:700;margin:0 0 12px;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
 h2 .push{margin-left:auto}
 .card{min-width:0;background:var(--white);border-radius:22px;padding:24px;box-shadow:var(--shadow)}
 .sel{-webkit-appearance:none;appearance:none;border:0;background:var(--soft) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 8'%3E%3Cpath d='M1 1.5l5 5 5-5' fill='none' stroke='%23333' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") no-repeat right 12px center/10px 7px;border-radius:999px;padding:7px 30px 7px 14px;font-size:12px;font-weight:600}
 .pill{background:var(--blue-l);color:var(--blue-d);border-radius:999px;padding:4px 12px;font-size:12px;font-weight:700;white-space:nowrap}
 
-/* ヒーロー */
-.hero{position:relative;overflow:hidden;border-radius:22px;min-height:170px;color:#fff;display:flex;align-items:flex-start;justify-content:space-between;gap:16px;padding:24px 32px;
-  background:radial-gradient(120% 140% at 85% 0%,#f26a2e 0%,rgba(77,148,255,0) 55%),linear-gradient(120deg,#a33000 0%,#d14001 55%,#e8571a 100%)}
-.hero::after{content:"";position:absolute;right:-40px;bottom:-70px;width:260px;height:260px;pointer-events:none;
-  background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ccircle cx='50' cy='50' r='46' fill='none' stroke='%23fff' stroke-opacity='.16' stroke-width='6' stroke-dasharray='1.4 1.4'/%3E%3Ccircle cx='50' cy='50' r='36' fill='none' stroke='%23fff' stroke-opacity='.1' stroke-width='1.5'/%3E%3C/svg%3E") center/100% no-repeat}
-.hero{margin-bottom:24px}
-.hero .hb,.hero .cr{position:relative;z-index:1}
-.hero small{display:block;font-size:12px;font-weight:600;opacity:.85}
-.hero .tot{margin-top:6px;font-size:64px;font-weight:600;line-height:1.05;font-variant-numeric:tabular-nums;white-space:nowrap}
-.hero .tot span{font-size:20px;font-weight:600;margin-left:6px}
-.hero .cr{text-align:right;flex:none}
-.hero .cr b{display:block;margin-top:2px;font-size:22px;font-weight:600;line-height:1.25;white-space:nowrap}
-
-/* KPIパネル */
-.cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));margin:16px 0 28px;background:var(--white);border-radius:22px;box-shadow:var(--shadow)}
-.kcard{padding:20px 26px 22px;min-width:0}
-.kcard+.kcard{border-left:1px solid var(--line)}
-.kcard .l{display:flex;align-items:center;gap:7px;font-size:12px;font-weight:600;color:var(--sub)}
-.kcard .l svg{width:16px;height:16px;fill:none;stroke:var(--blue);stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none}
-.kcard .v{margin-top:8px;font-size:34px;font-weight:500;line-height:1.05;font-variant-numeric:tabular-nums;white-space:nowrap}
-.kcard .v small{font-size:13px;font-weight:500;margin-left:4px;color:var(--sub)}
-.kcard .bar{height:4px;border-radius:2px;background:var(--blue-l);margin-top:12px;overflow:hidden}
-.kcard .bar i{display:block;height:100%;border-radius:2px;background:var(--blue);transition:width .7s cubic-bezier(.2,.8,.2,1)}
+/* 上部の広いエリア（合計と年号ごとのグラフ） */
+.band{padding:4px 20px 0}
+.bhead{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;min-height:220px;gap:16px;max-width:1280px;margin:0 auto}
+.bhead .hb{grid-column:2;text-align:center}
+.band small{display:block;font-size:13px;font-weight:600;color:var(--sub)}
+.band .tot{margin-top:4px;font-size:88px;font-weight:500;line-height:1.05;letter-spacing:-.03em;font-variant-numeric:tabular-nums;white-space:nowrap;color:var(--ink)}
+.band .tot span{font-size:22px;font-weight:600;margin-left:8px;letter-spacing:0}
 
 /* 縦棒グラフ */
 .mini{display:flex;align-items:flex-end;gap:8px;height:230px;margin-top:8px}
-.c-bar .mini{height:auto}
 .mini .c{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%;min-width:0}
 .mini .n{white-space:nowrap;font-variant-numeric:tabular-nums;font-size:12px;font-weight:700;margin-bottom:4px;color:var(--sub)}
 .mini .bar{width:100%;max-width:34px;border-radius:10px;background:#f3cbb6;min-height:4px;transition:height .7s cubic-bezier(.2,.8,.2,1)}
@@ -87,6 +69,20 @@ h2 .push{margin-left:auto}
 .mini .x{font-size:12px;color:var(--sub);margin-top:6px;white-space:nowrap;text-align:center;line-height:1.25}
 .mini .x small{display:block;font-size:9px;font-weight:500}
 .mini.wait .bar{height:0!important}
+.band .mini{height:280px;gap:10px;margin:0;align-items:stretch}
+.band .mini .c{padding:16px 0 14px;border-radius:18px;background:rgba(255,255,255,.6)}
+.band .mini .bar{max-width:56px;box-shadow:inset 0 0 0 1px rgba(60,45,10,.12)}
+.band .mini .c.zero .bar{background:rgba(60,45,10,.12);box-shadow:none}
+.band .mini .c:nth-child(1) .bar{background:#4eaaa6}
+.band .mini .c:nth-child(2) .bar{background:#b8d19b}
+.band .mini .c:nth-child(3) .bar{background:#e7df9a}
+.band .mini .c:nth-child(4) .bar{background:#e9c65f}
+.band .mini .c:nth-child(5) .bar{background:#f98a30}
+.band .mini .c:nth-child(6) .bar{background:#c5440f}
+.band .mini .c:nth-child(7) .bar{background:#8c2d08}
+.band .mini .c.zero:nth-child(n) .bar{background:rgba(60,45,10,.12)}
+.band .mini .n{font-size:14px;color:var(--ink)}
+.band .mini .x{font-size:13px;color:var(--ink);margin-top:8px}
 
 /* 円グラフ */
 .dwrap{display:flex;align-items:center;gap:24px;flex-wrap:wrap;justify-content:center}
@@ -214,21 +210,26 @@ tfoot td{border-bottom:0;font-weight:700}
   .app{display:block}
   body{padding-bottom:calc(92px + env(safe-area-inset-bottom))}
   aside{position:fixed;left:12px;right:12px;bottom:calc(10px + env(safe-area-inset-bottom));top:auto;height:auto;z-index:30;padding:0;background:var(--white);border-radius:22px;flex-direction:row;box-shadow:0 0 0 1px #e6e3e0,0 4px 24px rgba(42,37,34,.10)}
-  aside .logo{display:none}
   nav{display:flex;width:100%;background:transparent;border-radius:0;box-shadow:none;padding:0}
   nav a{flex:1;flex-direction:column;gap:3px;padding:9px 2px 8px;font-size:10px;justify-content:center;align-items:center}
   nav a svg{width:24px;height:24px}
   nav a.on::before{display:none}
-  header{position:sticky;top:0;z-index:20;background:var(--bg);padding:calc(20px + env(safe-area-inset-top)) 16px 12px;gap:12px}
-  header .hcoin{display:block;width:40px;height:40px}
-  header h1{display:block;font-size:17px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+  .top{margin:0;padding-top:env(safe-area-inset-top);padding-bottom:16px;border-radius:0 0 24px 24px}
+  header{padding:16px 16px 4px}
+  .logo{min-width:0}.logo .ttl{font-size:16px}
   header .btn{padding:0 16px;height:40px;white-space:nowrap;flex:none}
-  .content{padding:4px 16px 24px}
+  .content{padding:20px 16px 24px}
   .row{gap:16px;margin-bottom:20px}
   .card{padding:16px;border-radius:20px}
-  .hero{border-radius:20px;padding:20px;min-height:150px;flex-direction:column;gap:14px;margin-bottom:16px}
-  .hero .tot{font-size:52px}
-  .hero .cr{text-align:left}
+  .band{padding:4px 16px 0}
+  .bhead{grid-template-columns:1fr;min-height:182px;align-items:center}
+  .bhead .hb{grid-column:1;text-align:center}
+  .band .tot{font-size:60px}
+  .band .mini{height:230px;gap:5px;margin:0}
+  .band .mini .c{border-radius:12px}
+  .band .mini .n{font-size:11px;letter-spacing:-.02em}
+  .band .mini .bar{max-width:30px}
+  .band .mini .x{font-size:11px}
   .cards{grid-template-columns:minmax(0,1fr);margin:14px 0 20px}
   .kcard{padding:16px 20px}
   .kcard+.kcard{border-left:0;border-top:1px solid var(--line)}
