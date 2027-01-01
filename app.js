@@ -34,8 +34,10 @@
     return { records, count: demo.length };
   }
 
+  const FIRST = "初回入力", FIRST_OLD = "最初から持っていた分";
   const store = {
-    load() { try { return JSON.parse(localStorage.getItem(KEY) || "[]"); } catch { return []; } },
+    /* 以前の「最初から持っていた分」のメモは、入手経路「初回入力」として扱う */
+    load() { try { return JSON.parse(localStorage.getItem(KEY) || "[]").map(r => r.memo === FIRST_OLD && !r.route ? { ...r, route: FIRST, memo: "" } : r); } catch { return []; } },
     save(r) { localStorage.setItem(KEY, JSON.stringify(r)); }
   };
 
@@ -57,7 +59,7 @@
   function demoFromCounts(str) {
     const t = Date.now(), d = today();
     return str.split(",").map(v => parseInt(v) || 0).slice(0, YEARS.length)
-      .map((count, k) => ({ id: t + k, batch: t, date: d, year: YEARS[k], count, route: "", memo: "最初から持っていた分" }))
+      .map((count, k) => ({ id: t + k, batch: t, date: d, year: YEARS[k], count, route: FIRST, memo: "" }))
       .filter(r => r.count > 0);
   }
   if (DEMO && (params.get("demo") === "data" || !localStorage.getItem(KEY))) localStorage.setItem(KEY, JSON.stringify(params.get("counts") ? demoFromCounts(params.get("counts")) : makeDummy().records));
@@ -174,11 +176,11 @@
   $("#addForm", sheet).addEventListener("submit", e => {
     e.preventDefault();
     if (aSum() === 0) { $("#aErr", sheet).hidden = false; return; }
-    const date = first ? today() : getDate(), memo = first ? "最初から持っていた分" : $("#fMemo", sheet).value.trim();
+    const date = first ? today() : getDate(), memo = first ? "" : $("#fMemo", sheet).value.trim();
     if (first) localStorage.setItem(FLAG, "1");
     const all = store.load(), t = Date.now();
     let kinds = 0;
-    YEARS.forEach((y, k) => { const c = aNum(aIn[k]); if (c > 0) { kinds++; all.push({ id: t + k, batch: t, date, year: y, count: c, route, memo }); } });
+    YEARS.forEach((y, k) => { const c = aNum(aIn[k]); if (c > 0) { kinds++; all.push({ id: t + k, batch: t, date, year: y, count: c, route: first ? FIRST : route, memo }); } });
     store.save(all);
     const total = aSum();
     if (first) route = "";
@@ -254,7 +256,7 @@
       e.preventDefault();
       if (demo) { done(); toast("デモなので保存していません"); return; }
       const all = store.load(), d = today(), t0 = Date.now();
-      YEARS.forEach((y, k) => { const c = num(inputs[k]); if (c > 0) all.push({ id: t0 + k, batch: t0, date: d, year: y, count: c, memo: "最初から持っていた分" }); });
+      YEARS.forEach((y, k) => { const c = num(inputs[k]); if (c > 0) all.push({ id: t0 + k, batch: t0, date: d, year: y, count: c, route: FIRST, memo: "" }); });
       store.save(all); done(); G10.onChange();
       const t = inputs.reduce((a, i) => a + num(i), 0);
       if (t > 0) toast(`${fmt(t)}枚を記録しました`);
