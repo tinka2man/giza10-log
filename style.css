@@ -252,4 +252,8 @@ tfoot td{border-bottom:0;font-weight:700}
   tfoot td{padding:0}
   tfoot td:empty{display:none}
 }
+/* ホーム画面のアプリ：ステータスバーが透明（文字が白）なので、その裏を濃い色で塗る */
+@media(display-mode:standalone) and (max-width:860px){
+  body::before{content:"";position:fixed;top:0;left:0;right:0;height:env(safe-area-inset-top);background:var(--blue);z-index:200}
+}
 @media(prefers-reduced-motion:reduce){.mini .bar,.kcard .bar i{transition:none!important}}
