@@ -208,13 +208,11 @@ tfoot td{border-bottom:0;font-weight:700}
 .welcome .btn.wide{height:48px;margin-top:8px}
 .w-skip{display:block;margin:12px auto 0;border:0;background:none;color:var(--sub);font-size:13px;font-weight:600;padding:8px 12px}
 /* 豆知識ページ */
-.lead{margin:0 0 8px;color:var(--sub);font-size:14px}
-.tip{border-top:1px solid var(--line);padding:4px 0}
-.tip summary{cursor:pointer;list-style:none;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 0;font-weight:700;font-size:15px}
-.tip summary::-webkit-details-marker{display:none}
-.tip summary::after{content:"";flex:none;width:8px;height:8px;border-right:2px solid var(--sub);border-bottom:2px solid var(--sub);transform:rotate(45deg);transition:transform .2s}
-.tip[open] summary::after{transform:rotate(225deg)}
-.tip p{margin:0 0 12px;font-size:14px;color:var(--ink);line-height:1.8}
+.tip{padding:20px 0;border-top:1px solid var(--line)}
+.tip:first-child{padding-top:0;border-top:0}
+.tip:last-child{padding-bottom:0}
+.tip h2{margin:0 0 8px}
+.tip p{margin:0;font-size:14px;color:var(--ink);line-height:1.8}
 .mint{list-style:none;margin:0;padding:0}
 .mint li{display:grid;grid-template-columns:72px 1fr 104px;align-items:center;gap:12px;padding:8px 0;border-top:1px solid var(--line);font-size:14px}
 .mint li:first-child{border-top:0}
