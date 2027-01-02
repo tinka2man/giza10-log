@@ -270,6 +270,11 @@ tfoot td{border-bottom:0;font-weight:700}
   .mini{height:200px;gap:4px}
   .mini .n{font-size:10.5px;letter-spacing:-.02em}
   /* 表はスマホではカード行に */
+  /* ホームの最近の入手：日付の下に、内容を左端そろえで置く */
+  .recent li{display:grid;grid-template-columns:1fr auto;grid-template-areas:"dt pf" "tx tx";gap:2px 12px;align-items:center;padding:12px 0}
+  .recent .dt{grid-area:dt;width:auto;padding-top:0}
+  .recent .pf{grid-area:pf}
+  .recent .tx{grid-area:tx}
   table,tbody,tfoot{display:block}
   thead{display:none}
   tbody tr{display:grid;grid-template-columns:1fr auto;grid-template-areas:"date del" "items items" "route route" "memo memo";gap:6px 12px;align-items:center;padding:14px 0;border-bottom:1px solid var(--line)}
