@@ -219,6 +219,25 @@ tfoot td{border-bottom:0;font-weight:700}
 .mint .mb{height:14px;border-radius:7px;background:var(--soft);overflow:hidden}
 .mint .mb i{display:block;height:100%;border-radius:7px}
 .mint b{text-align:right;font-variant-numeric:tabular-nums;font-size:13px}
+/* 記録テーブル（PC）：1行目は日付だけ、2行目に年号・経路・メモ・削除 */
+@media(min-width:861px){
+  table,thead,tbody,tfoot{display:block}
+  thead tr{display:grid;grid-template-columns:240px 130px minmax(0,1fr) 72px;column-gap:16px;padding:0 8px}
+  thead th:first-child{display:none}
+  thead th:nth-child(3){margin-left:16px}
+  thead tr{border-bottom:1px solid var(--line)}
+  thead th{padding:10px 0;border-bottom:0}
+  tbody tr{display:grid;grid-template-columns:240px 130px minmax(0,1fr) 72px;grid-template-areas:"date date date del" "items route memo memo";column-gap:16px;row-gap:8px;padding:16px 8px;border-bottom:1px solid var(--line)}
+  tbody td{padding:0;border:0}
+  td.date{grid-area:date;align-self:center;font-weight:700;font-size:13px;color:var(--sub)}
+  td.items{grid-area:items;min-width:0}
+  td.route{grid-area:route;margin-left:16px}
+  td.memo{grid-area:memo}
+  td.del{grid-area:del;justify-self:end;align-self:center}
+  tbody td.empty{grid-area:auto;grid-column:1/-1}
+  tfoot tr{display:grid;grid-template-columns:240px 1fr;column-gap:16px;padding:14px 8px 0}
+  tfoot td{padding:0}
+}
 @media(max-width:1100px){.r2{grid-template-columns:minmax(0,1fr);grid-template-areas:none}.r2>*{grid-area:auto}}
 @media(max-width:860px){
   .app{display:block}
@@ -265,5 +284,6 @@ tfoot td{border-bottom:0;font-weight:700}
   tfoot tr{display:flex;justify-content:space-between;padding:12px 0}
   tfoot td{padding:0}
   tfoot td:empty{display:none}
+  tfoot td.items{flex:1}
 }
 @media(prefers-reduced-motion:reduce){.mini .bar,.kcard .bar i{transition:none!important}}
